@@ -183,13 +183,34 @@ lekin admin yorlig'i chalg'itadi).
 
 Bunny audio trek tilini FAYL metama'lumotidan oladi; yuklangandan keyin
 o'zgartirish yo'li hujjatlanmagan. Teglanmagan faylda Bunny har trekka
-`LANGUAGE="en"` va `NAME="Audio"` qo'yadi — pleyer bunday takroriy tilga
-ishonmaydi va "1-ovoz / 2-ovoz" deb ko'rsatadi (`static/js/player-core.js`).
-To'g'ri "O'zbekcha / Inglizcha" uchun yuklashdan OLDIN teglang
-(qayta kodlashsiz, tez):
+`LANGUAGE="en"` va `NAME="Audio"` qo'yadi (MKV'da til tegi yo'q = spec bo'yicha
+"eng") — pleyer bunday takroriy tilga ishonmaydi va "1-ovoz / 2-ovoz" deb
+ko'rsatadi (`static/js/player-core.js`). To'g'ri "O'zbekcha / Inglizcha" uchun
+yuklashdan OLDIN teglang (qayta kodlashsiz, soniyalarda).
 
+**KONTEYNERNI O'ZGARTIRMANG** (2026-11-19 voqeasi): manba ko'pincha MKV — hatto
+`.mp4` kengaytmali bo'lsa ham (`Millerning_qizi.mp4` aslida MKV edi). MKV vaqt
+belgilari millisekundga yaxlitlangan; `-c copy` bilan MP4'ga o'tkazilsa kadr
+davomiyligi 41/42 ms bo'lib almashadi va Bunny buni o'zgaruvchan kadr tezligi
+(VFR) deb biladi: *"Source video has both multiple audio streams and variable
+frame rate. Additional audio tracks will be ignored during transcoding"* —
+faqat 1-audio qoladi, pleyerda til menyusi chiqmaydi. Avval haqiqiy konteynerni
+tekshiring va chiqishni XUDDI SHU konteynerda yozing (MKV → `.mkv`):
+
+    ffprobe -v error -show_entries format=format_name -of csv=p=0 kirish.mp4    # "matroska,webm" => MKV
     ffprobe -v error -select_streams a -show_entries stream=index:stream_tags=language,title -of compact kirish.mp4
-    ffmpeg -i kirish.mp4 -map 0 -c copy -metadata:s:a:0 language=uzb -metadata:s:a:0 title="O'zbekcha" -metadata:s:a:1 language=eng -metadata:s:a:1 title="English" -disposition:a:0 default -disposition:a:1 0 chiqish.mp4
+    ffmpeg -i kirish.mp4 -map 0 -c copy -metadata:s:a:0 language=uzb -metadata:s:a:0 title="O'zbekcha" -metadata:s:a:1 language=eng -metadata:s:a:1 title="English" -disposition:a:0 default -disposition:a:1 0 chiqish.mkv
+
+Yuklangach tekshiruv: Bunny video JSON'idagi `transcodingMessages`'da
+"Additional audio tracks will be ignored" BO'LMASLIGI, master playlist'da har
+trek uchun `#EXT-X-MEDIA:TYPE=AUDIO` qatori bo'lishi kerak (2026-11-19
+tasdiqlandi: MKV holida qayta yuklangan Millerning qizi — `transcodingMessages`
+bo'sh, master'da `uz` + `en`, pleyer menyusi ishlaydi).
+
+`title=` Bunny'ga ta'sir qilmaydi: `NAME`ni u til kodidan o'zi yasaydi
+(`uzb` → "Uzbek", `eng` → "English"; tegsiz → "Audio"). Menyudagi o'zbekcha
+yorliqni pleyerning `AUDIO_LABELS` lug'ati beradi — demak hal qiluvchisi
+`language=` tegi; `title=` faqat VLC kabi lokal pleyerlar uchun.
 
 Til to'g'ri teglangach pleyer o'zbekcha interfeysda o'zbekcha trekni avtomatik
 tanlaydi (kaskad: saqlangan til → `<html lang>` → Bunny DEFAULT).
