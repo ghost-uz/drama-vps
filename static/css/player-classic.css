@@ -8,7 +8,18 @@
    padding yo'qotardi), fonda posterdan qurilgan kinoteatr
    yorug'ligi. Blur/scrim naqshi profil sahifasidan olindi.
 ═══════════════════════════════════════════════════════════ */
-.mv-page { position: relative; }
+.mv-page {
+    position: relative;
+    /* [mobil-layout] Fon (.mv-backdrop) blur chetlari ko'rinmasin deb yonlarga
+       -10% chiqadi — uni shu yerda kesamiz. Aks holda telefonda hujjat ekrandan
+       kengayib, o'ngda bo'sh joy qolardi (390px ekranda 429px; e2e test
+       qo'riqlaydi). `clip` scroll-konteyner yaratmaydi va faqat X o'qini kesadi:
+       fonning yuqoriga taralgan nuri saqlanadi. `hidden` — `clip`ni bilmaydigan
+       eski Safari (<16) uchun zaxira; qo'llab-quvvatlaydigan brauzerda keyingi
+       qator uni bekor qiladi. */
+    overflow-x: hidden;
+    overflow-x: clip;
+}
 .mv-stage {
     position: relative;
     overflow: hidden;

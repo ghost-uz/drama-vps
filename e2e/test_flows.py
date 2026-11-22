@@ -307,3 +307,35 @@ def test_player_speed_persists_across_reload(live_server, page):
 
     # tozalash (boshqa testlarga sizmasin)
     page.evaluate("() => localStorage.removeItem('drama:speed')")
+
+
+def _seed_classic_movie(title, slug, episodes):
+    """Klassik (16:9) kategoriyadagi kino + N qism — mobil layout testlari uchun."""
+    from drama.factories import EpisodeFactory, MovieFactory
+    from drama.models import Category
+
+    cat = Category.objects.create(
+        name=f"Klassik {slug}", slug=f"klassik-{slug}", player_type=Category.PlayerType.CLASSIC
+    )
+    movie = MovieFactory(title=title, category=cat)  # poster bor -> .mv-backdrop chiziladi
+    for i in range(1, episodes + 1):
+        EpisodeFactory(movie=movie, episode_number=i, bunny_video_id=f"vid-{slug}-{i}")
+    return movie
+
+
+def test_classic_detail_has_no_horizontal_overflow_on_phone(live_server, page):
+    """[mobil-layout] Klassik sahifa telefon ekranidan kengaymasin.
+
+    `.mv-backdrop` blur chetlari ko'rinmasligi uchun yonlarga -10% chiqadi. Uni
+    `.mv-page` kesmasa, 390px ekranda hujjat 429px bo'lib, o'ngda bo'sh joy
+    qolardi (jonli saytda o'lchangan, 2026-11-23).
+    """
+    movie = _seed_classic_movie("Mobil Drama", "mobil", episodes=3)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{live_server.url}{movie.get_absolute_url()}")
+    expect(page.locator(".mv-backdrop")).to_have_count(1)  # sabab-element haqiqatan bor
+
+    scroll_w, client_w = page.evaluate(
+        "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]"
+    )
+    assert scroll_w <= client_w, f"hujjat {scroll_w}px, ekran {client_w}px"
