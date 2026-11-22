@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: drama.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-02 22:04+0000\n"
+"POT-Creation-Date: 2026-11-22 21:12+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -176,8 +176,8 @@ msgstr "dorama, series, uzbek, dorama uz, drama uz, korean series, chinese serie
 msgid "Drama.Uz - Korea va Xitoy dramalari"
 msgstr "Drama.Uz - Korean and Chinese dramas"
 
-#: templates/base.html:216 templates/movies/movie_detail.html:1283
-#: templates/movies/movie_detail_classic.html:312
+#: templates/base.html:216 templates/movies/movie_detail.html:1345
+#: templates/movies/movie_detail_classic.html:353
 #: templates/users/profile.html:580 templates/users/profile.html:589
 msgid "Yopish"
 msgstr "Close"
@@ -360,9 +360,10 @@ msgstr "Continue watching"
 #: templates/index.html:35 templates/movies/_hero_slider.html:398
 #: templates/movies/movie_detail.html:4 templates/movies/movie_detail.html:5
 #: templates/movies/movie_detail.html:8
-#: templates/movies/movie_detail.html:1066
+#: templates/movies/movie_detail.html:1127
 #: templates/movies/movie_detail_classic.html:8
 #: templates/movies/movie_detail_classic.html:9
+#: templates/movies/movie_detail_classic.html:97
 #: templates/movies/movies_card.html:42
 msgid "%(n)s-qism"
 msgstr "Episode %(n)s"
@@ -491,7 +492,7 @@ msgid "Balans"
 msgstr "Balance"
 
 #: templates/movies/inson.html:322
-#: templates/movies/movie_detail_classic.html:273
+#: templates/movies/movie_detail_classic.html:313
 #: templates/movies/movie_reviews.html:45
 #: templates/movies/partials/_report_form.html:22
 msgid "Yuborish"
@@ -505,171 +506,172 @@ msgstr "in Uzbek"
 msgid "o'zbekcha"
 msgstr "uzbek"
 
-#: templates/movies/movie_detail.html:989
+#: templates/movies/movie_detail.html:1050
 msgid "Ushbu qism yopiq"
 msgstr "This episode is locked"
 
-#: templates/movies/movie_detail.html:990
-#: templates/movies/movie_detail_classic.html:39
+#: templates/movies/movie_detail.html:1051
+#: templates/movies/movie_detail_classic.html:49
 msgid "Ko'rish uchun «O'zbekcha Dublyaj Loyihasi»ga hissa qo'shing. To'lovdan so'ng barcha qismlar ochiladi."
 msgstr "To watch, contribute to the “Uzbek Dubbing Project”. All episodes unlock after payment."
 
-#: templates/movies/movie_detail.html:993
+#: templates/movies/movie_detail.html:1054
 msgid "To'lov qilish"
 msgstr "Make a payment"
 
-#: templates/movies/movie_detail.html:1001
-#: templates/movies/movie_detail_classic.html:47
+#: templates/movies/movie_detail.html:1062
+#: templates/movies/movie_detail_classic.html:57
 msgid "VIP Bo'lim"
 msgstr "VIP Section"
 
-#: templates/movies/movie_detail.html:1002
-#: templates/movies/movie_detail_classic.html:48
+#: templates/movies/movie_detail.html:1063
+#: templates/movies/movie_detail_classic.html:58
 msgid "Ushbu qismni ko'rish uchun premium obuna kerak."
 msgstr "A premium subscription is required to watch this episode."
 
-#: templates/movies/movie_detail.html:1065
-#: templates/movies/movie_detail_classic.html:105
+#: templates/movies/movie_detail.html:1126
+#: templates/movies/movie_detail_classic.html:131
 msgid "Keyingi qism"
 msgstr "Next episode"
 
-#: templates/movies/movie_detail.html:1069
-#: templates/movies/movie_detail.html:1360
-#: templates/movies/movie_detail_classic.html:92
+#: templates/movies/movie_detail.html:1130
+#: templates/movies/movie_detail.html:1422
+#: templates/movies/movie_detail_classic.html:118
 msgid "Bekor qilish"
 msgstr "Cancel"
 
-#: templates/movies/movie_detail.html:1094
+#: templates/movies/movie_detail.html:1155
 msgid "Bosh sahifaga qaytish"
 msgstr "Back to home"
 
-#: templates/movies/movie_detail.html:1111
-#: templates/movies/movie_detail.html:1115
+#: templates/movies/movie_detail.html:1173
+#: templates/movies/movie_detail.html:1177
 msgid "Yoqdi"
 msgstr "Liked"
 
-#: templates/movies/movie_detail.html:1119
-#: templates/movies/movie_detail.html:1192
-#: templates/movies/movie_detail_classic.html:251
+#: templates/movies/movie_detail.html:1181
+#: templates/movies/movie_detail.html:1254
+#: templates/movies/movie_detail_classic.html:291
 msgid "Fikrlar"
 msgstr "Comments"
 
-#: templates/movies/movie_detail.html:1127
-#: templates/movies/movie_detail.html:1131
-#: templates/movies/movie_detail.html:1359
+#: templates/movies/movie_detail.html:1189
+#: templates/movies/movie_detail.html:1193
+#: templates/movies/movie_detail.html:1421
 #: templates/users/collection_detail.html:48
 msgid "Saqlash"
 msgstr "Save"
 
-#: templates/movies/movie_detail.html:1135
-#: templates/movies/movie_detail.html:1139
-#: templates/movies/movie_detail.html:1244
-#: templates/movies/movie_detail_classic.html:235 drama/admin.py:479
+#: templates/movies/movie_detail.html:1197
+#: templates/movies/movie_detail.html:1201
+#: templates/movies/movie_detail.html:1306
+#: templates/movies/movie_detail_classic.html:205
+#: templates/movies/movie_detail_classic.html:207 drama/admin.py:479
 msgid "Qismlar"
 msgstr "Episodes"
 
-#: templates/movies/movie_detail.html:1144 templates/users/profile.html:134
+#: templates/movies/movie_detail.html:1206 templates/users/profile.html:134
 msgid "Sozlamalar"
 msgstr "Settings"
 
-#: templates/movies/movie_detail.html:1148
+#: templates/movies/movie_detail.html:1210
 msgid "Sozlash"
 msgstr "Settings"
 
-#: templates/movies/movie_detail.html:1156
+#: templates/movies/movie_detail.html:1218
 msgid "Bosib ko'rish"
 msgstr "Tap to play"
 
-#: templates/movies/movie_detail.html:1204
-#: templates/movies/movie_detail_classic.html:261
+#: templates/movies/movie_detail.html:1266
+#: templates/movies/movie_detail_classic.html:301
 #: templates/movies/movie_reviews.html:33
 msgid "Javobni bekor qilish"
 msgstr "Cancel reply"
 
-#: templates/movies/movie_detail.html:1214
-#: templates/movies/movie_detail_classic.html:271
+#: templates/movies/movie_detail.html:1276
+#: templates/movies/movie_detail_classic.html:311
 #: templates/movies/movie_reviews.html:43
 msgid "Fikringizni yozing..."
 msgstr "Write your comment..."
 
-#: templates/movies/movie_detail.html:1221
-#: templates/movies/movie_detail_classic.html:280
+#: templates/movies/movie_detail.html:1283
+#: templates/movies/movie_detail_classic.html:320
 #: templates/movies/movie_reviews.html:52
 msgid "Spoyler bor"
 msgstr "Contains spoiler"
 
-#: templates/movies/movie_detail.html:1228
-#: templates/movies/movie_detail_classic.html:284
+#: templates/movies/movie_detail.html:1290
+#: templates/movies/movie_detail_classic.html:324
 #: templates/movies/movie_reviews.html:56
 msgid "Fikr qoldirish uchun kiring"
 msgstr "Sign in to leave a comment"
 
-#: templates/movies/movie_detail.html:1262
-#: templates/movies/movie_detail_classic.html:296
+#: templates/movies/movie_detail.html:1324
+#: templates/movies/movie_detail_classic.html:336
 msgid "O'xshash dramalar"
 msgstr "Similar dramas"
 
-#: templates/movies/movie_detail.html:1282
+#: templates/movies/movie_detail.html:1344
 msgid "Pleyer sozlamalari"
 msgstr "Player settings"
 
-#: templates/movies/movie_detail.html:1295
-#: templates/movies/movie_detail_classic.html:121
-#: templates/movies/movie_detail_classic.html:124
+#: templates/movies/movie_detail.html:1357
+#: templates/movies/movie_detail_classic.html:147
+#: templates/movies/movie_detail_classic.html:150
 msgid "Ovoz tili"
 msgstr "Audio language"
 
-#: templates/movies/movie_detail.html:1300
-#: templates/movies/movie_detail.html:1310
-#: templates/movies/movie_detail_classic.html:152
-#: templates/movies/movie_detail_classic.html:154
+#: templates/movies/movie_detail.html:1362
+#: templates/movies/movie_detail.html:1372
+#: templates/movies/movie_detail_classic.html:178
+#: templates/movies/movie_detail_classic.html:180
 msgid "Sifat"
 msgstr "Quality"
 
-#: templates/movies/movie_detail.html:1302
+#: templates/movies/movie_detail.html:1364
 msgid "Avto (tavsiya etiladi)"
 msgstr "Auto (recommended)"
 
-#: templates/movies/movie_detail.html:1321
-#: templates/movies/movie_detail_classic.html:140
-#: templates/movies/movie_detail_classic.html:142
+#: templates/movies/movie_detail.html:1383
+#: templates/movies/movie_detail_classic.html:166
+#: templates/movies/movie_detail_classic.html:168
 msgid "Tezlik"
 msgstr "Speed"
 
-#: templates/movies/movie_detail.html:1323
+#: templates/movies/movie_detail.html:1385
 msgid "Normal (1x)"
 msgstr "Normal (1x)"
 
-#: templates/movies/movie_detail.html:1330
+#: templates/movies/movie_detail.html:1392
 msgid "Subtitr"
 msgstr "Subtitles"
 
-#: templates/movies/movie_detail.html:1332
-#: templates/movies/movie_detail_classic.html:132
+#: templates/movies/movie_detail.html:1394
+#: templates/movies/movie_detail_classic.html:158
 msgid "O'chiq"
 msgstr "Off"
 
-#: templates/movies/movie_detail.html:1351
+#: templates/movies/movie_detail.html:1413
 msgid "My Library"
 msgstr "My Library"
 
-#: templates/movies/movie_detail.html:1353
+#: templates/movies/movie_detail.html:1415
 msgid "▶ Ko'ryapman"
 msgstr "▶ Watching"
 
-#: templates/movies/movie_detail.html:1354
+#: templates/movies/movie_detail.html:1416
 msgid "✓ Tugallangan"
 msgstr "✓ Completed"
 
-#: templates/movies/movie_detail.html:1355
+#: templates/movies/movie_detail.html:1417
 msgid "📌 Rejamda bor"
 msgstr "📌 Plan to watch"
 
-#: templates/movies/movie_detail.html:1356
+#: templates/movies/movie_detail.html:1418
 msgid "⏸ To'xtatilgan"
 msgstr "⏸ On hold"
 
-#: templates/movies/movie_detail.html:1357
+#: templates/movies/movie_detail.html:1419
 msgid "✕ Qiziq emas"
 msgstr "✕ Not interested"
 
@@ -681,70 +683,78 @@ msgstr "watch online"
 msgid "onlayn tomosha"
 msgstr "watch online"
 
-#: templates/movies/movie_detail_classic.html:38
+#: templates/movies/movie_detail_classic.html:48
 msgid "Loyihani qo'llab-quvvatlang"
 msgstr "Support the project"
 
-#: templates/movies/movie_detail_classic.html:80
+#: templates/movies/movie_detail_classic.html:90
 msgid "Ijro etish"
 msgstr "Play"
 
-#: templates/movies/movie_detail_classic.html:85
+#: templates/movies/movie_detail_classic.html:111
 msgid "Intro'ni o'tkazish"
 msgstr "Skip intro"
 
-#: templates/movies/movie_detail_classic.html:90
+#: templates/movies/movie_detail_classic.html:116
 msgid "Keyingi qism boshlanmoqda…"
 msgstr "Next episode starting…"
 
-#: templates/movies/movie_detail_classic.html:96
+#: templates/movies/movie_detail_classic.html:122
 msgid "Vaqt chizig'i"
 msgstr "Timeline"
 
-#: templates/movies/movie_detail_classic.html:103
+#: templates/movies/movie_detail_classic.html:129
 msgid "Ijro / pauza"
 msgstr "Play / pause"
 
-#: templates/movies/movie_detail_classic.html:108
+#: templates/movies/movie_detail_classic.html:134
 msgid "Ovoz"
 msgstr "Volume"
 
-#: templates/movies/movie_detail_classic.html:109
+#: templates/movies/movie_detail_classic.html:135
 msgid "Ovoz balandligi"
 msgstr "Volume level"
 
-#: templates/movies/movie_detail_classic.html:129
-#: templates/movies/movie_detail_classic.html:131
+#: templates/movies/movie_detail_classic.html:155
+#: templates/movies/movie_detail_classic.html:157
 msgid "Subtitr tili"
 msgstr "Subtitle language"
 
-#: templates/movies/movie_detail_classic.html:153
-#: templates/movies/movie_detail_classic.html:155
+#: templates/movies/movie_detail_classic.html:179
+#: templates/movies/movie_detail_classic.html:181
 msgid "Avto"
 msgstr "Auto"
 
-#: templates/movies/movie_detail_classic.html:160
+#: templates/movies/movie_detail_classic.html:186
 msgid "Kichik oyna"
 msgstr "Picture-in-picture"
 
-#: templates/movies/movie_detail_classic.html:161
+#: templates/movies/movie_detail_classic.html:187
 msgid "To'liq ekran"
 msgstr "Fullscreen"
 
-#: templates/movies/movie_detail_classic.html:181
+#: templates/movies/movie_detail_classic.html:224
+msgid "Barcha %(n)s qism"
+msgstr "All %(n)s episodes"
+
+#: templates/movies/movie_detail_classic.html:225
+msgid "Yig'ish"
+msgstr "Show less"
+
+#: templates/movies/movie_detail_classic.html:246
 msgid "%(d)s daqiqa"
 msgstr "%(d)s min"
 
-#: templates/movies/movie_detail_classic.html:193
-#: templates/movies/movie_detail_classic.html:311
+#: templates/movies/movie_detail_classic.html:257
+#: templates/movies/movie_detail_classic.html:352
 msgid "Treyler"
 msgstr "Trailer"
 
-#: templates/movies/movie_detail_classic.html:213
+#: templates/movies/movie_detail_classic.html:273
 msgid "Bosh rollarda"
 msgstr "Starring"
 
-#: templates/movies/movie_detail_classic.html:253
+#: templates/movies/movie_detail_classic.html:293
 #: templates/users/collection_detail.html:29
 msgid "Barchasi"
 msgstr "See all"
@@ -878,23 +888,23 @@ msgstr "3. How we use the data"
 msgid "4. Uchinchi tomon xizmatlari"
 msgstr "4. Third-party services"
 
-#: templates/pages/privacy.html:52
+#: templates/pages/privacy.html:53
 msgid "5. Cookie va sessiyalar"
 msgstr "5. Cookies and sessions"
 
-#: templates/pages/privacy.html:57
+#: templates/pages/privacy.html:58
 msgid "6. Saqlash muddati"
 msgstr "6. Retention period"
 
-#: templates/pages/privacy.html:66
+#: templates/pages/privacy.html:67
 msgid "7. Sizning huquqlaringiz"
 msgstr "7. Your rights"
 
-#: templates/pages/privacy.html:71
+#: templates/pages/privacy.html:72
 msgid "8. Bolalar maxfiyligi"
 msgstr "8. Children's privacy"
 
-#: templates/pages/privacy.html:76
+#: templates/pages/privacy.html:77
 msgid "9. O'zgarishlar va aloqa"
 msgstr "9. Changes and contact"
 
@@ -1702,55 +1712,55 @@ msgstr "No results (0)"
 msgid "Natijali (1+)"
 msgstr "With results (1+)"
 
-#: drama/views.py:219
+#: drama/views.py:232
 msgid "Shikoyat yuborildi — moderatorlar ko'rib chiqadi."
 msgstr "Report submitted — moderators will review it."
 
-#: drama/views.py:221
+#: drama/views.py:234
 msgid "Siz bu izohga allaqachon shikoyat yuborgansiz."
 msgstr "You have already reported this comment."
 
-#: drama/views.py:566
+#: drama/views.py:636
 msgid "'%(title)s' ro'yxatingizga saqlandi!"
 msgstr "'%(title)s' was saved to your list!"
 
-#: drama/views.py:513
+#: drama/views.py:583
 msgid "Noto'g'ri status tanlandi."
 msgstr "Invalid status selected."
 
-#: drama/views.py:874
+#: drama/views.py:944
 msgid "Gul 🌹"
 msgstr "Rose 🌹"
 
-#: drama/views.py:874
+#: drama/views.py:944
 msgid "Qahva ☕"
 msgstr "Coffee ☕"
 
-#: drama/views.py:874
+#: drama/views.py:944
 msgid "Toj 👑"
 msgstr "Crown 👑"
 
-#: drama/views.py:882
+#: drama/views.py:952
 msgid "Aktyor topilmadi."
 msgstr "Actor not found."
 
-#: drama/views.py:542
+#: drama/views.py:612
 msgid "Baho 1 va 10 oralig'ida bo'lishi kerak. Kino bahosiz saqlandi."
 msgstr "The rating must be between 1 and 10. The movie was saved without a rating."
 
-#: drama/views.py:546
+#: drama/views.py:616
 msgid "Noto'g'ri baho kiritildi. Kino bahosiz saqlandi."
 msgstr "Invalid rating entered. The movie was saved without a rating."
 
-#: drama/views.py:842
+#: drama/views.py:912
 msgid "Noto'g'ri sovg'a tanlandi."
 msgstr "Invalid gift selected."
 
-#: drama/views.py:877
+#: drama/views.py:947
 msgid "%(actor)s ga %(gift)s yubordingiz! U bundan juda xursand bo'ladi 🎉"
 msgstr "You sent %(gift)s to %(actor)s! They will be very happy 🎉"
 
-#: drama/views.py:857
+#: drama/views.py:927
 msgid "Sovg'a yuborish uchun Coin yetarli emas. Iltimos hisobingizni to'ldiring."
 msgstr "Not enough Coins to send a gift. Please top up your balance."
 

@@ -85,6 +85,51 @@ def test_classic_film_without_episodes_renders(client):
     assert '"episodeId": null' in html
 
 
+@pytest.mark.parametrize(
+    ("total", "active_pos", "expected"),
+    [
+        (18, 5, None),  # oynadan oshmaydi -> qisqartirish yo'q, hammasi ko'rinadi
+        (40, 1, (1, 18)),  # boshida: oyna 1 dan
+        (40, 9, (1, 18)),  # 9-o'rin hali boshlang'ich oynada
+        (40, 25, (17, 34)),  # o'rtada: oldidan 8 ta, ortidan 9 ta
+        (40, 40, (23, 40)),  # oxirida: oyna siljiydi, baribir 18 ta
+        (40, None, (1, 18)),  # aktiv qism topilmadi -> boshidan
+    ],
+)
+def test_episode_window(total, active_pos, expected):
+    """[mobil-layout] Oyna POZITSIYA bo'yicha, chetlarda siljiydi."""
+    from drama.views import episode_window
+
+    episodes = list(range(1, total + 1))  # sof funksiya: oddiy qiymatlar yetadi
+    assert episode_window(episodes, active_pos) == expected
+
+
+def test_classic_episode_nav_is_above_title(client):
+    # [mobil-layout] Qismlar pleyer ostida, sarlavhadan OLDIN; qisqa serialda
+    # tugma ham, oyna ham yo'q — hammasi ko'rinadi
+    movie = MovieFactory(category=_category("classic"))
+    for i in (1, 2, 3):
+        EpisodeFactory(movie=movie, episode_number=i)
+    html = client.get(movie.get_absolute_url()).content.decode()
+    assert html.index('<nav class="mv-eps"') < html.index('class="mv-title"')
+    assert 'id="mvEpsAll"' not in html
+    assert "in-win" not in html
+
+
+def test_classic_long_series_marks_window_around_active(client):
+    # [mobil-layout] 40 qism, 25-ko'rilmoqda -> 17..34 oynada, "Barcha" tugmasi bor
+    import re
+
+    movie = MovieFactory(category=_category("classic"))
+    for i in range(1, 41):
+        EpisodeFactory(movie=movie, episode_number=i)
+    html = client.get(movie.get_absolute_url() + "?episode=25").content.decode()
+    assert '<nav class="mv-eps is-long"' in html
+    assert 'id="mvEpsAll"' in html
+    in_win = re.findall(r'href="\?episode=(\d+)"\s+class="cp-ep[^"]*\bin-win\b', html)
+    assert [int(n) for n in in_win] == list(range(17, 35))
+
+
 def test_no_multiline_hash_comments_in_templates():
     """{# #} FAQAT bir qatorlik — ko'p qatorda davomi sahifaga MATN bo'lib chiqadi.
 

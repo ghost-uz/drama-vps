@@ -339,3 +339,31 @@ def test_classic_detail_has_no_horizontal_overflow_on_phone(live_server, page):
         "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]"
     )
     assert scroll_w <= client_w, f"hujjat {scroll_w}px, ekran {client_w}px"
+
+
+def test_classic_episode_list_above_title_with_window_on_phone(live_server, page):
+    """[mobil-layout] Qismlar sarlavha USTIDA; uzun serialda joriy qism atrofi
+    ko'rinadi, "Barcha N qism" qolganini ochadi/yig'adi — JS'siz (checkbox+CSS)."""
+    movie = _seed_classic_movie("Uzun Drama", "uzun", episodes=40)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{live_server.url}{movie.get_absolute_url()}?episode=25")
+
+    nav_y = page.locator("nav.mv-eps").bounding_box()["y"]
+    title_y = page.locator("h1.mv-title").bounding_box()["y"]
+    assert nav_y < title_y, f"qismlar {nav_y}px, sarlavha {title_y}px"
+
+    visible = page.locator(".cp-eps .cp-ep:visible")
+    expect(visible).to_have_count(18)
+    expect(visible.first).to_have_text("17")
+    expect(visible.last).to_have_text("34")
+    expect(page.locator(".cp-ep.active")).to_have_text("25")
+
+    page.get_by_text("Barcha 40 qism").click()
+    expect(visible).to_have_count(40)
+    page.get_by_text("Yig'ish").click()
+    expect(visible).to_have_count(18)
+
+    scroll_w, client_w = page.evaluate(
+        "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]"
+    )
+    assert scroll_w <= client_w, f"hujjat {scroll_w}px, ekran {client_w}px"

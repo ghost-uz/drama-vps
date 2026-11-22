@@ -316,6 +316,28 @@ class CategoryDetailView(HxPartialListMixin, GenreYearMixin, ListView):
         return context
 
 
+# [mobil-layout] Uzun serialda qismlar ro'yxati shu oynaga qisqaradi (telefonda
+# 3 qator x 6 ustun, kompyuterda ~1 qator); qolgani "Barcha N qism" bilan ochiladi.
+EP_WINDOW = 18
+
+
+def episode_window(episodes, active, size=EP_WINDOW):
+    """Qismlar ro'yxatida ko'rinib turadigan oyna: (boshi, oxiri), 1 dan pozitsiyalar.
+
+    Qismlar `size` tadan oshmasa — None: qisqartirish yo'q, hammasi ko'rinadi.
+    Aks holda joriy qism oynada 9-o'rinda turadi (oldidan 8 ta, ortidan 9 ta —
+    tomoshabinga keyingi qismlar ko'proq kerak) va chetlarda oyna siljiydi, ya'ni
+    doim aynan `size` ta qism ko'rinadi. Raqam emas, POZITSIYA bo'yicha: qism
+    raqamlarida bo'shliq bo'lishi mumkin.
+    """
+    total = len(episodes)
+    if total <= size:
+        return None
+    pos = episodes.index(active) + 1 if active in episodes else 1
+    start = min(max(pos - (size // 2 - 1), 1), total - size + 1)
+    return start, start + size - 1
+
+
 class MovieDetailView(GenreYearMixin, DetailView):
     model = Movie
     queryset = Movie.objects.published()
@@ -388,6 +410,7 @@ class MovieDetailView(GenreYearMixin, DetailView):
         else:
             active_episode = episodes[0] if episodes else None
         context["active_episode"] = active_episode
+        context["ep_window"] = episode_window(episodes, active_episode)
 
         if active_episode:
             context["next_episode"] = next(

@@ -170,6 +170,66 @@
 }
 .mv-person:hover { border-color: #00cc4c; color: #fff; }
 
+/* ── Qismlar navigatsiyasi — pleyer ostida, sarlavhadan oldin [mobil-layout] ──
+   Uzun serialda (.is-long) joriy qism atrofidagi oyna ko'rinadi (.in-win —
+   oynani view hisoblaydi), qolgani "Barcha N qism" bilan ochiladi. Holat JS'siz:
+   ko'rinmas checkbox + <label>. To'r (.cp-eps/.cp-ep) o'zgarmagan. */
+.mv-eps { position: relative; margin-bottom: 24px; }
+.mv-eps-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8b8b8b;                 /* qora fonda 6:1 kontrast (WCAG AA) */
+}
+.mv-eps-head i { color: #00cc4c; font-size: 12px; }
+.mv-eps-count { font-variant-numeric: tabular-nums; }
+
+.mv-eps-toggle {                    /* ko'rinmas, lekin klaviatura bilan fokuslanadi */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+.mv-eps.is-long .mv-eps-toggle:not(:checked) ~ .cp-eps .cp-ep:not(.in-win) { display: none; }
+
+.mv-eps-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;               /* barmoq uchun teginish maydoni */
+    margin-top: 10px;
+    border-radius: 10px;
+    background: #141414;
+    border: 1px solid #262626;
+    color: #cfcfcf;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.2s, color 0.2s;
+}
+.mv-eps-more:hover { border-color: #00cc4c; color: #fff; }
+.mv-eps-more i { font-size: 11px; transition: transform 0.2s; }
+.mv-eps-more-close { display: none; }
+.mv-eps-toggle:checked ~ .mv-eps-more .mv-eps-more-open { display: none; }
+.mv-eps-toggle:checked ~ .mv-eps-more .mv-eps-more-close { display: inline; }
+.mv-eps-toggle:checked ~ .mv-eps-more i { transform: rotate(180deg); }
+.mv-eps-toggle:focus-visible ~ .mv-eps-more,
+.cp-ep:focus-visible {
+    outline: 2px solid #00cc4c;
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .mv-eps-more, .mv-eps-more i { transition: none; }
+}
+
 .mv-aside { display: none; }
 .mv-poster {
     width: 100%;

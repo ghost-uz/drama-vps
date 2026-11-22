@@ -189,6 +189,40 @@ qamrashi kerak (mobilda sahna balandligi aynan pleyerga teng). {% endcomment %}
 
 <div class="mv-body">
 
+    {% comment %} ── QISMLAR — pleyer ostida, sarlavhadan OLDIN [mobil-layout] ──
+    Serial ko'rayotgan odamning keyingi harakati — boshqa qismni tanlash, shuning
+    uchun ro'yxat pleyerga yaqin turadi. Uzun serialda (ep_window, view hisoblaydi)
+    joriy qism atrofi ko'rinadi, qolgani "Barcha N qism" bilan ochiladi: JS'siz
+    (checkbox + CSS) va server-render — yuklanishda sakrash (CLS) yo'q.
+    h2 emas, nav: sahifaning birinchi sarlavhasi h1 bo'lib qolsin. {% endcomment %}
+    {% if episodes|length > 1 %}
+    <nav class="mv-eps{% if ep_window %} is-long{% endif %}" aria-label="{% trans 'Qismlar' %}">
+        <p class="mv-eps-head">
+            <i class="fas fa-list-ol" aria-hidden="true"></i>{% trans "Qismlar" %}
+            <span class="mv-eps-count">· {{ episodes|length }}</span>
+        </p>
+        {% if ep_window %}
+        <input type="checkbox" id="mvEpsAll" class="mv-eps-toggle">
+        {% endif %}
+        <div class="cp-eps">
+            {% for ep in episodes %}
+            <a href="?episode={{ ep.episode_number }}"
+               class="cp-ep{% if ep == active_episode %} active{% endif %}{% if ep_window and forloop.counter >= ep_window.0 and forloop.counter <= ep_window.1 %} in-win{% endif %}"
+               {% if ep == active_episode %}aria-current="true"{% endif %}>
+                {{ ep.episode_number }}
+            </a>
+            {% endfor %}
+        </div>
+        {% if ep_window %}
+        <label for="mvEpsAll" class="mv-eps-more">
+            <span class="mv-eps-more-open">{% blocktrans with n=episodes|length %}Barcha {{ n }} qism{% endblocktrans %}</span>
+            <span class="mv-eps-more-close">{% trans "Yig'ish" %}</span>
+            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+        </label>
+        {% endif %}
+    </nav>
+    {% endif %}
+
     {# ── MA'LUMOT ───────────────────────────────────────── #}
     <div class="mv-grid">
         <div>
@@ -244,22 +278,6 @@ qamrashi kerak (mobilda sahna balandligi aynan pleyerga teng). {% endcomment %}
                  class="mv-poster" loading="lazy" decoding="async">
         </aside>
     </div>
-
-    {# ── QISMLAR ────────────────────────────────────────── #}
-    {% if episodes|length > 1 %}
-    <section class="mt-10">
-        <h2 class="text-lg font-black mb-4"><i class="fas fa-list-ol text-drama-green mr-2"></i>{% trans "Qismlar" %}</h2>
-        <div class="cp-eps">
-            {% for ep in episodes %}
-            <a href="?episode={{ ep.episode_number }}"
-               class="cp-ep {% if ep == active_episode %}active{% endif %}"
-               {% if ep == active_episode %}aria-current="true"{% endif %}>
-                {{ ep.episode_number }}
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
 
     {# ── FIKRLAR (to'liq sahifaga havola) ───────────────── #}
     <section class="mt-10">
