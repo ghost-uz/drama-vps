@@ -1,4 +1,6 @@
 # views.py
+from typing import NamedTuple
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
@@ -338,6 +340,35 @@ def episode_window(episodes, active, size=EP_WINDOW):
     return start, start + size - 1
 
 
+class CastMember(NamedTuple):
+    actor: Actor
+    is_main: bool
+
+
+# Admin'da `main_actors` majburiy maydon, shuning uchun aktyorlari hali
+# kiritilmagan kinoga egasi "#yuklanmagan" kabi joy egallovchi qo'yadi.
+# "#" bilan boshlangan nom — odam emas, ichki belgi.
+PLACEHOLDER_ACTOR_PREFIX = "#"
+
+
+def cast_members(movie):
+    """Aktyorlar lentasi [hero-cast]: avval bosh rollar, keyin qolganlari.
+
+    `main_actors` prefetch keshidan, `actors` bitta so'rov bilan o'qiladi —
+    aktyorlar soni o'ssa ham so'rov soni o'zgarmaydi. Bir aktyor ikkala
+    ro'yxatda bo'lsa bir marta, bosh rol sifatida chiqadi; joy egallovchilar
+    tashlab ketiladi.
+    """
+    members, seen = [], set()
+    for is_main, actors in ((True, movie.main_actors.all()), (False, movie.actors.all())):
+        for actor in actors:
+            if actor.pk in seen or actor.name.startswith(PLACEHOLDER_ACTOR_PREFIX):
+                continue
+            seen.add(actor.pk)
+            members.append(CastMember(actor, is_main))
+    return members
+
+
 class MovieDetailView(GenreYearMixin, DetailView):
     model = Movie
     queryset = Movie.objects.published()
@@ -429,6 +460,10 @@ class MovieDetailView(GenreYearMixin, DetailView):
         is_classic = bool(
             movie.category and movie.category.player_type == Category.PlayerType.CLASSIC
         )
+        # [hero-cast] Aktyorlar lentasi faqat klassik sahifada bor — reels'da
+        # `actors` M2M so'rovi behuda ketmasin (prefetch emas, shu yerda 1 so'rov).
+        if is_classic:
+            context["cast"] = cast_members(movie)
         if is_classic and movie.bunny_trailer_id:
             from drama.bunny_stream import hls_url, is_configured, token_user_ip
 

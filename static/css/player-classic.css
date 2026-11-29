@@ -147,28 +147,90 @@
     font-size: 15px;
     line-height: 1.7;
 }
-.mv-section-label {
-    margin-top: 22px;
-    margin-bottom: 9px;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #6f6f6f;
+/* ── AKTYORLAR — 3:4 rasmli gorizontal lenta [hero-cast] ──
+   7movies naqshi: 128x171 kartochka (telefonda 104px), 12px radius, ostida
+   ism + ikkinchi qator. Lentaning O'ZI skroll bo'ladi — sahifa kengaymaydi
+   (telefonda e2e qo'riqlaydi). Telefonda lenta chetdan chetga chiqadi:
+   kartochka 16px padding'da kesilib qolmay, ekran chetidan sirg'alib kiradi. */
+.mv-cast { margin-top: 36px; }
+.mv-cast-title {
+    margin-bottom: 14px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
 }
-.mv-people { display: flex; flex-wrap: wrap; gap: 7px; }
-.mv-person {
-    padding: 7px 13px;
-    border-radius: 999px;
-    background: #141414;
-    border: 1px solid #262626;
-    color: #cfcfcf;
-    font-size: 12px;
-    font-weight: 700;
+.mv-cast-rail {
+    display: flex;
+    gap: 14px;
+    margin-inline: -16px;
+    padding: 0 16px 8px;            /* pastki 8px — skroll-panel uchun joy */
+    overflow-x: auto;
+    overscroll-behavior-x: contain; /* lenta oxirida sahifa "orqaga" ketmasin */
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: #333 transparent;
+}
+.mv-cast-card {
+    flex: 0 0 104px;
+    min-width: 0;                   /* uzun ism kartochkani kengaytirmasin */
+    scroll-snap-align: start;
+    color: inherit;
     text-decoration: none;
-    transition: border-color 0.2s, color 0.2s;
 }
-.mv-person:hover { border-color: #00cc4c; color: #fff; }
+.mv-cast-media {
+    display: block;
+    aspect-ratio: 3 / 4;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #111215;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.mv-cast-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;    /* portretda yuz odatda yuqori qismda */
+    transition: transform 0.35s ease;
+}
+.mv-cast-card:hover .mv-cast-media img { transform: scale(1.05); }
+.mv-cast-card:focus-visible { outline: none; }
+.mv-cast-card:focus-visible .mv-cast-media { outline: 3px solid #00cc4c; outline-offset: 2px; }
+.mv-cast-noimg {                    /* rasmsiz aktyor — bosh harf */
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(160deg, #1b1b1f, #0e0e10);
+    color: #55555c;
+    font-size: 34px;
+    font-weight: 900;
+}
+.mv-cast-name,
+.mv-cast-role {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.mv-cast-name {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #f3f0ea;
+}
+.mv-cast-role {
+    min-height: 1.45em;             /* ikkinchi qator bo'sh bo'lsa ham bir tekis */
+    margin-top: 2px;
+    font-size: 12px;
+    color: #8b8b8b;
+}
+@media (min-width: 640px) {
+    .mv-cast-title { font-size: 20px; }
+    .mv-cast-rail { gap: 24px; margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+    .mv-cast-card { flex-basis: 128px; }
+}
 
 /* ── Qismlar navigatsiyasi — pleyer ostida, sarlavhadan oldin [mobil-layout] ──
    Uzun serialda (.is-long) joriy qism atrofidagi oyna ko'rinadi (.in-win —
@@ -662,9 +724,10 @@
 @media (prefers-reduced-motion: reduce) {
     .cp-big-play, .cp-controls, .cp-seek-track, .cp-played::after,
     .cp-vol, .cp-btn, .cp-skip-intro, .cp-trailer-close, .cp-ep,
-    .cp-fs-title, .mv-chip-btn, .mv-genre, .mv-person {
+    .cp-fs-title, .mv-chip-btn, .mv-genre, .mv-cast-media img {
         transition: none;
     }
+    .mv-cast-card:hover .mv-cast-media img { transform: none; }
     .cp-trailer-box { animation: none; }
     .cp-loader.on { animation-duration: 2s; }
     /* Seek javobi FUNKSIONAL — butunlay o'chirilmaydi, faqat qisqartiriladi */

@@ -262,15 +262,6 @@ qamrashi kerak (mobilda sahna balandligi aynan pleyerga teng). {% endcomment %}
             {% endif %}
 
             <p class="mv-desc">{{ movie.description }}</p>
-
-            {% if movie.main_actors.all %}
-            <p class="mv-section-label">{% trans "Bosh rollarda" %}</p>
-            <div class="mv-people">
-                {% for actor in movie.main_actors.all %}
-                <a href="{{ actor.get_absolute_url }}" class="mv-person">{{ actor.name }}</a>
-                {% endfor %}
-            </div>
-            {% endif %}
         </div>
 
         <aside class="mv-aside">
@@ -278,6 +269,33 @@ qamrashi kerak (mobilda sahna balandligi aynan pleyerga teng). {% endcomment %}
                  class="mv-poster" loading="lazy" decoding="async">
         </aside>
     </div>
+
+    {% comment %} ── AKTYORLAR — 3:4 rasmli lenta [hero-cast] ──
+    Ro'yxatni view quradi (cast_members): bosh rollar oldin, takrorsiz,
+    "#yuklanmagan" kabi joy egallovchilarsiz. Rasm alt="" — ism pastda matn
+    bo'lib turibdi, skrin-reader ikki marta o'qimasin. Rasmsiz aktyorda
+    `image.url` ValueError beradi, shuning uchun avval `{% if %}`. {% endcomment %}
+    {% if cast %}
+    <section class="mv-cast" aria-labelledby="mvCastTitle">
+        <h2 id="mvCastTitle" class="mv-cast-title">{% trans "Aktyorlar" %}</h2>
+        <div class="mv-cast-rail">
+            {% for m in cast %}
+            <a href="{{ m.actor.get_absolute_url }}" class="mv-cast-card">
+                <span class="mv-cast-media">
+                    {% if m.actor.image %}
+                    <img src="{{ m.actor.image.url }}" alt="" width="128" height="171"
+                         loading="lazy" decoding="async">
+                    {% else %}
+                    <span class="mv-cast-noimg" aria-hidden="true">{{ m.actor.name|first|upper }}</span>
+                    {% endif %}
+                </span>
+                <span class="mv-cast-name">{{ m.actor.name }}</span>
+                <span class="mv-cast-role">{% if m.is_main %}{% trans "Bosh rol" %}{% elif m.actor.original_name %}{{ m.actor.original_name }}{% endif %}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
 
     {# ── FIKRLAR (to'liq sahifaga havola) ───────────────── #}
     <section class="mt-10">

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: drama.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 21:12+0000\n"
+"POT-Creation-Date: 2026-11-29 23:56+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -177,7 +177,7 @@ msgid "Drama.Uz - Korea va Xitoy dramalari"
 msgstr "Drama.Uz - Korean and Chinese dramas"
 
 #: templates/base.html:216 templates/movies/movie_detail.html:1345
-#: templates/movies/movie_detail_classic.html:353
+#: templates/movies/movie_detail_classic.html:372
 #: templates/users/profile.html:580 templates/users/profile.html:589
 msgid "Yopish"
 msgstr "Close"
@@ -492,7 +492,7 @@ msgid "Balans"
 msgstr "Balance"
 
 #: templates/movies/inson.html:322
-#: templates/movies/movie_detail_classic.html:313
+#: templates/movies/movie_detail_classic.html:332
 #: templates/movies/movie_reviews.html:45
 #: templates/movies/partials/_report_form.html:22
 msgid "Yuborish"
@@ -551,7 +551,7 @@ msgstr "Liked"
 
 #: templates/movies/movie_detail.html:1181
 #: templates/movies/movie_detail.html:1254
-#: templates/movies/movie_detail_classic.html:291
+#: templates/movies/movie_detail_classic.html:310
 msgid "Fikrlar"
 msgstr "Comments"
 
@@ -583,31 +583,31 @@ msgid "Bosib ko'rish"
 msgstr "Tap to play"
 
 #: templates/movies/movie_detail.html:1266
-#: templates/movies/movie_detail_classic.html:301
+#: templates/movies/movie_detail_classic.html:320
 #: templates/movies/movie_reviews.html:33
 msgid "Javobni bekor qilish"
 msgstr "Cancel reply"
 
 #: templates/movies/movie_detail.html:1276
-#: templates/movies/movie_detail_classic.html:311
+#: templates/movies/movie_detail_classic.html:330
 #: templates/movies/movie_reviews.html:43
 msgid "Fikringizni yozing..."
 msgstr "Write your comment..."
 
 #: templates/movies/movie_detail.html:1283
-#: templates/movies/movie_detail_classic.html:320
+#: templates/movies/movie_detail_classic.html:339
 #: templates/movies/movie_reviews.html:52
 msgid "Spoyler bor"
 msgstr "Contains spoiler"
 
 #: templates/movies/movie_detail.html:1290
-#: templates/movies/movie_detail_classic.html:324
+#: templates/movies/movie_detail_classic.html:343
 #: templates/movies/movie_reviews.html:56
 msgid "Fikr qoldirish uchun kiring"
 msgstr "Sign in to leave a comment"
 
 #: templates/movies/movie_detail.html:1324
-#: templates/movies/movie_detail_classic.html:336
+#: templates/movies/movie_detail_classic.html:355
 msgid "O'xshash dramalar"
 msgstr "Similar dramas"
 
@@ -746,15 +746,19 @@ msgid "%(d)s daqiqa"
 msgstr "%(d)s min"
 
 #: templates/movies/movie_detail_classic.html:257
-#: templates/movies/movie_detail_classic.html:352
+#: templates/movies/movie_detail_classic.html:371
 msgid "Treyler"
 msgstr "Trailer"
 
-#: templates/movies/movie_detail_classic.html:273
-msgid "Bosh rollarda"
-msgstr "Starring"
+#: templates/movies/movie_detail_classic.html:287
+msgid "Aktyorlar"
+msgstr "Cast"
 
-#: templates/movies/movie_detail_classic.html:293
+#: templates/movies/movie_detail_classic.html:300
+msgid "Bosh rol"
+msgstr "Lead role"
+
+#: templates/movies/movie_detail_classic.html:312
 #: templates/users/collection_detail.html:29
 msgid "Barchasi"
 msgstr "See all"
@@ -1712,55 +1716,55 @@ msgstr "No results (0)"
 msgid "Natijali (1+)"
 msgstr "With results (1+)"
 
-#: drama/views.py:232
+#: drama/views.py:234
 msgid "Shikoyat yuborildi — moderatorlar ko'rib chiqadi."
 msgstr "Report submitted — moderators will review it."
 
-#: drama/views.py:234
+#: drama/views.py:236
 msgid "Siz bu izohga allaqachon shikoyat yuborgansiz."
 msgstr "You have already reported this comment."
 
-#: drama/views.py:636
+#: drama/views.py:670
 msgid "'%(title)s' ro'yxatingizga saqlandi!"
 msgstr "'%(title)s' was saved to your list!"
 
-#: drama/views.py:583
+#: drama/views.py:617
 msgid "Noto'g'ri status tanlandi."
 msgstr "Invalid status selected."
 
-#: drama/views.py:944
+#: drama/views.py:978
 msgid "Gul 🌹"
 msgstr "Rose 🌹"
 
-#: drama/views.py:944
+#: drama/views.py:978
 msgid "Qahva ☕"
 msgstr "Coffee ☕"
 
-#: drama/views.py:944
+#: drama/views.py:978
 msgid "Toj 👑"
 msgstr "Crown 👑"
 
-#: drama/views.py:952
+#: drama/views.py:986
 msgid "Aktyor topilmadi."
 msgstr "Actor not found."
 
-#: drama/views.py:612
+#: drama/views.py:646
 msgid "Baho 1 va 10 oralig'ida bo'lishi kerak. Kino bahosiz saqlandi."
 msgstr "The rating must be between 1 and 10. The movie was saved without a rating."
 
-#: drama/views.py:616
+#: drama/views.py:650
 msgid "Noto'g'ri baho kiritildi. Kino bahosiz saqlandi."
 msgstr "Invalid rating entered. The movie was saved without a rating."
 
-#: drama/views.py:912
+#: drama/views.py:946
 msgid "Noto'g'ri sovg'a tanlandi."
 msgstr "Invalid gift selected."
 
-#: drama/views.py:947
+#: drama/views.py:981
 msgid "%(actor)s ga %(gift)s yubordingiz! U bundan juda xursand bo'ladi 🎉"
 msgstr "You sent %(gift)s to %(actor)s! They will be very happy 🎉"
 
-#: drama/views.py:927
+#: drama/views.py:961
 msgid "Sovg'a yuborish uchun Coin yetarli emas. Iltimos hisobingizni to'ldiring."
 msgstr "Not enough Coins to send a gift. Please top up your balance."
 
