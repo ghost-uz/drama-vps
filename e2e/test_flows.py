@@ -54,6 +54,16 @@ def test_home_hero_slider_works_without_jsdelivr(live_server, page):
     expect(page.locator(".hero-swiper")).to_have_class(re.compile(r"\bswiper-initialized\b"))
 
 
+def test_login_page_works_without_jsdelivr(live_server, page):
+    """[vendor-bootstrap] jsDelivr ochilmasa ham kirish sahifasi Bootstrap bilan
+    ishlaydi — foydalanuvchi saytga kira olmay qolmasin."""
+    page.route("https://cdn.jsdelivr.net/**", lambda route: route.abort())
+    page.goto(f"{live_server.url}/users/login/")
+
+    page.wait_for_function("() => typeof bootstrap === 'object' && !!bootstrap.Modal")
+    expect(page.locator("#id_username")).to_be_visible()
+
+
 def test_register_creates_user_and_redirects_to_login(live_server, page):
     """Ro'yxatdan o'tish formasi -> user DB'da yaratiladi -> login sahifasiga yo'naltiriladi."""
     page.goto(f"{live_server.url}/users/register/")

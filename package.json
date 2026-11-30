@@ -21,6 +21,7 @@
   "devDependencies": {
     "@alpinejs/csp": "^3.15.12",
     "autoprefixer": "^10.4.27",
+    "bootstrap": "^5.3.0",
     "hls.js": "^1.6.16",
     "htmx.org": "^1.9.12",
     "postcss": "^8.5.8",

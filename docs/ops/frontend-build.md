@@ -18,6 +18,14 @@
   ochilmadi); (2) u bergan 11.2.10 GHSA-hmx5-qpq5-p643 (prototype pollution,
   <12.1.2) ostida — 11.x uchun tuzatish yo'q. 11→12 A/B (390/1440px):
   slaydlar geometriyasi va transform'lari bir xil.
+- **Bootstrap 5.3.0** — `static/css/vendor/bootstrap.min.css` +
+  `static/js/vendor/bootstrap.bundle.min.js` (FAQAT `base-users.html`: kirish,
+  ro'yxatdan o'tish, parol tiklash). Oldin jsdelivr'dan edi — uzilsa
+  foydalanuvchi saytga kira olmasdi. Fayllar jsdelivr nusxasi bilan
+  bayt-bayt bir xil (sha256), npm audit toza.
+- **jsDelivr** — sayt shablonlarida ENDI YO'Q (`core/tests.py`
+  `test_no_template_loads_from_jsdelivr`). CSP'da faqat drf-spectacular
+  API hujjatlari (`/api/docs/`, `/api/redoc/`) uchun qolgan.
 
 ## Buyruqlar
 
@@ -37,7 +45,8 @@
 3. **Vendor yangilash** — `npm i -D paket@versiya --ignore-scripts`, so'ng dist
    faylni `static/js/vendor/` (CSS — `static/css/vendor/`) ga nusxalang (manba:
    `node_modules/@alpinejs/csp/dist/cdn.min.js`, `node_modules/htmx.org/dist/
-   htmx.min.js`, `node_modules/swiper/swiper-bundle.min.{js,css}`). Oldin
+   htmx.min.js`, `node_modules/swiper/swiper-bundle.min.{js,css}`,
+   `node_modules/bootstrap/dist/{css/bootstrap.min.css,js/bootstrap.bundle.min.js}`). Oldin
    `npm audit` toza bo'lsin; CSS'dagi `url()` havolalari prod storage'da
    qayta yoziladi (`config/custom_storage.py`) — mavjud bo'lmagan faylga
    havola collectstatic'ni yiqitadi. Versiya `core/tests.py`dagi

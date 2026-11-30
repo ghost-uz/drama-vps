@@ -266,6 +266,40 @@ def test_swiper_is_vendored_not_cdn(client):
     assert "cdn.jsdelivr.net/npm/swiper" not in html
 
 
+@pytest.mark.django_db
+def test_bootstrap_is_vendored_not_cdn(client):
+    """[vendor-bootstrap] base-users.html (login, ro'yxatdan o'tish, parol
+    tiklash) Bootstrap'i o'z serverimizdan — jsDelivr uzilsa foydalanuvchi
+    saytga KIRA OLMAY qolardi (render-blocking CSS). Versiya o'zgarmagan: 5.3.0."""
+    from django.contrib.staticfiles import finders
+    from django.urls import reverse
+
+    css = finders.find("css/vendor/bootstrap.min.css")
+    js = finders.find("js/vendor/bootstrap.bundle.min.js")
+    assert css and js
+    with open(js, encoding="utf-8") as fh:
+        assert "v5.3.0" in fh.read(300)  # MIT banner saqlangan, versiya qotirilgan
+
+    html = client.get(reverse("users:login")).content.decode()
+    assert "css/vendor/bootstrap.min.css" in html
+    assert "js/vendor/bootstrap.bundle.min.js" in html
+    assert "cdn.jsdelivr.net" not in html
+
+
+def test_no_template_loads_from_jsdelivr():
+    """[vendor-bootstrap] Sayt shablonlari jsDelivr'ga bog'liq emas — CDN
+    uzilishi sahifani oq qoldirmasin. (API hujjatlari — drf-spectacular o'z
+    shablonidan jsDelivr ishlatadi, u bu yerda tekshirilmaydi.)"""
+    from django.conf import settings
+
+    bad = [
+        str(tpl.relative_to(settings.BASE_DIR))
+        for tpl in (settings.BASE_DIR / "templates").rglob("*.html")
+        if "cdn.jsdelivr.net" in tpl.read_text(encoding="utf-8")
+    ]
+    assert not bad, f"jsDelivr'ga bog'liq shablonlar: {bad}"
+
+
 # --- P5-T6: PWA (manifest, service worker, offline) + a11y ---
 
 
