@@ -1,0 +1,155 @@
+/* Drama.uz — aktyor sahifasining tepa qismi [actor-hero].
+ *
+ * 7movies uslubi: chapda 3:4 to'rtburchak rasm, o'ngda ism, asl ism, meta qatori
+ * ("Tug'ilgan … · joy · N yosh") va qisqartirilgan biografiya. Telefonda ham
+ * yonma-yon — rasm ism ostiga tushmaydi va markazlanmaydi (egasi talabi).
+ * Tipografiya kino sahifasi hero'si bilan bir xil (player-classic.css .mv-*).
+ * Faqat shu sahifa uchun — Tailwind output.css'ga tegilmaydi.
+ */
+
+/* Sarlavha sticky (oqimda) — tepada faqat nafas oladigan oraliq; eski pt-24/pt-32
+   (96/128px) sarlavha ostida katta bo'sh joy qoldirardi */
+.ac-page { padding-top: 28px; }
+
+.ac-hero {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+/* ── Rasm: 3:4, yumaloq burchak, yupqa chegara ── */
+.ac-photo {
+    flex: none;
+    width: 112px;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border: 1px solid rgba(243, 240, 234, 0.12);
+    border-radius: 12px;
+    background: #16171a;            /* rasm yuklanguncha bo'sh joy ko'rinmasin */
+}
+.ac-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;    /* portretlarda yuz odatda yuqori qismda */
+}
+.ac-photo-noimg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: rgba(243, 240, 234, 0.55);
+    font-size: 40px;
+    font-weight: 800;
+}
+
+/* ── Matn ustuni ── */
+.ac-info {
+    flex: 1;
+    min-width: 0;                   /* uzun so'z ustunni kengaytirib, sahifani toshirmasin */
+}
+.ac-name {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    color: #f3f0ea;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+}
+.ac-native {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #a9a59e;
+}
+
+/* Meta — oddiy matn oqimi: tor ustunda ham ixcham o'raladi. Ajratuvchi nuqta
+   keyingi elementga tegishli (qator boshida qolsa ham ma'nosi buzilmaydi). */
+.ac-meta {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #a9a59e;                 /* tabular-nums YO'Q: Inter'da "25-Mart" chizig'ini kengaytiradi */
+}
+.ac-meta-age { white-space: nowrap; }   /* "27 / yosh" bo'linib ketmasin (qisqa — toshmaydi) */
+.ac-meta > span + span::before {    /* oldidagi bo'shliq (qator uzilish nuqtasi) + 3px ≈ o'ngdagi 6px */
+    content: "\00B7";
+    margin: 0 6px 0 3px;
+    color: rgba(243, 240, 234, 0.45);
+}
+
+/* ── Biografiya: qisqartirilgan; to'liq matn DOM'da (SEO). "Batafsil" — JS'siz
+   checkbox (kino sahifasi tavsifi bilan bir naqsh). ── */
+.ac-bio-wrap {
+    position: relative;
+    margin-top: 12px;
+}
+.ac-bio {
+    max-width: 62ch;                /* o'qish o'lchovi */
+    color: #cfcbc4;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+}
+.ac-bio-empty { color: #8f8b84; }
+.ac-bio-toggle {                    /* ko'rinmas, lekin klaviatura bilan fokuslanadi */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+.ac-bio-toggle:checked ~ .ac-bio {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+}
+.ac-bio-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: #f3f0ea;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-color: rgba(243, 240, 234, 0.4);
+    text-underline-offset: 3px;
+    cursor: pointer;
+    user-select: none;
+}
+.ac-bio-more:hover { text-decoration-color: currentColor; }
+.ac-bio-more-close { display: none; }
+.ac-bio-toggle:checked ~ .ac-bio-more .ac-bio-more-open { display: none; }
+.ac-bio-toggle:checked ~ .ac-bio-more .ac-bio-more-close { display: inline; }
+.ac-bio-toggle:focus-visible ~ .ac-bio-more {
+    outline: 3px solid #00cc4c;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+/* JS o'lchadi: matn qisqarmagan bo'lsa (sig'gan) "Batafsil" kerak emas */
+.ac-bio-fits .ac-bio-more { display: none; }
+
+@media (min-width: 640px) {
+    .ac-hero { gap: 28px; margin-bottom: 40px; }
+    .ac-photo { width: 168px; }
+    .ac-name { font-size: 38px; }
+    .ac-native { font-size: 15px; }
+    .ac-meta { margin-top: 12px; font-size: 14px; }
+    .ac-bio { font-size: 15px; -webkit-line-clamp: 4; line-clamp: 4; }
+}
+
+@media (min-width: 1024px) {
+    .ac-page { padding-top: 40px; }
+    .ac-hero { gap: 32px; }
+    .ac-photo { width: 200px; }     /* namunada 198x265 */
+    .ac-name { font-size: 46px; }
+    .ac-bio { -webkit-line-clamp: 6; line-clamp: 6; }
+}

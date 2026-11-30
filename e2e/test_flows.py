@@ -628,3 +628,43 @@ def test_reels_player_loads_video_only_after_tap(live_server, browser, settings)
         assert _wait_until(page, lambda: any(u.endswith(".ts") for u in seen)), seen
     finally:
         context.close()
+
+
+def test_actor_hero_photo_left_rectangular_on_desktop_and_phone(live_server, page):
+    """[actor-hero] Aktyor rasmi 3:4 to'rtburchak (aylana emas) va ekranning CHAP
+    tomonida — telefonda ham ism yonida turadi, ostiga tushmaydi va markazlanmaydi
+    (7movies namunasi, egasi talabi 2026-11-30). Telefonda gorizontal toshish yo'q."""
+    import io
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+
+    from drama.models import Actor
+
+    buf = io.BytesIO()
+    Image.new("RGB", (300, 400), (90, 90, 96)).save(buf, "PNG")
+    actor = Actor.objects.create(
+        name="Song Weilong",
+        slug="song-weilong-e2e",
+        original_name="宋威龙",
+        description="Xitoylik aktyor va model. " * 30,
+        image=SimpleUploadedFile("sw.png", buf.getvalue(), content_type="image/png"),
+    )
+
+    for width, height in ((1440, 900), (390, 844), (360, 740)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.goto(f"{live_server.url}{actor.get_absolute_url()}")
+        photo = page.locator(".ac-photo")
+        name = page.locator("#acName")
+        expect(photo).to_be_visible()
+        p, n = photo.bounding_box(), name.bounding_box()
+
+        assert p["x"] + p["width"] <= n["x"], f"{width}: rasm ism chap tomonida emas {p} {n}"
+        assert abs(p["y"] - n["y"]) < 40, f"{width}: rasm va ism yonma-yon emas {p} {n}"
+        assert p["x"] < width * 0.12, f"{width}: rasm chap chetga yopishmagan x={p['x']}"
+        assert abs(p["height"] / p["width"] - 4 / 3) < 0.03, f"{width}: 3:4 emas {p}"
+        assert photo.evaluate("el => getComputedStyle(el).borderTopLeftRadius") == "12px"
+        scroll_w, client_w = page.evaluate(
+            "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]"
+        )
+        assert scroll_w <= client_w, f"{width}: hujjat {scroll_w}px > ekran {client_w}px"

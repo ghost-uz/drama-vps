@@ -4,6 +4,7 @@
 {% block page_title %}{{ actor.name }} - {% trans "Filmografiya va Biografiya" %} - Drama.uz{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/actor-detail.css' %}">
 <style>
     /* iQIYI stolidagi Tab tugmalar */
     .iq-tab {
@@ -117,64 +118,61 @@
 {% endblock %}
 
 {% block content %}
-<main class="w-full bg-[#0a0a0a] min-h-screen text-white pt-24 md:pt-32 pb-20">
+<main class="ac-page w-full bg-[#0a0a0a] min-h-screen text-white pb-20">
     <div class="max-w-[1200px] mx-auto px-4 md:px-8">
 
-        <div class="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-10 mb-10">
-
-            <div class="shrink-0 relative group">
-                <div class="w-40 h-40 md:w-56 md:h-56 rounded-full p-[3px] bg-gradient-to-br from-[#00cc4c]/30 to-transparent shadow-2xl flex items-center justify-center">
-                    <img src="{{ actor.image.url }}" alt="{{ actor.name }}" class="w-full h-full rounded-full object-cover border-[4px] border-[#0a0a0a]">
-                </div>
+        {% comment %} [actor-hero] 7movies uslubi: chapda 3:4 to'rtburchak rasm, o'ngda ism,
+        meta va biografiya; telefonda ham yonma-yon. Uslublar — static/css/actor-detail.css. {% endcomment %}
+        <section class="ac-hero" aria-labelledby="acName">
+            <div class="ac-photo">
+                {% if actor.image %}
+                <img src="{{ actor.image.url }}" alt="{{ actor.name }}" width="200" height="267"
+                     fetchpriority="high" decoding="async">
+                {% else %}
+                <span class="ac-photo-noimg" aria-hidden="true">{{ actor.name|slice:":1"|upper }}</span>
+                {% endif %}
             </div>
 
-            <div class="flex-1 w-full text-center md:text-left mt-4 md:mt-0">
+            <div class="ac-info">
+                <h1 id="acName" class="ac-name">{{ actor.name }}</h1>
+                {% if actor.original_name and actor.original_name != actor.name %}
+                <p class="ac-native">{{ actor.original_name }}</p>
+                {% endif %}
 
-                <div class="flex flex-col md:flex-row justify-between items-center md:items-start gap-4 mb-3">
-                    <div>
-                        <h1 class="text-3xl md:text-5xl font-black tracking-tight text-white mb-2">{{ actor.name }}</h1>
-                        <p class="text-sm md:text-base text-gray-400 font-medium">
-                            <span class="mr-3 text-gray-300">{{ actor.original_name }}</span>
-                            {% if actor.also_known_as %}
-                            <span class="text-gray-500 hidden md:inline-block">| {{ actor.also_known_as }}</span>
-                            {% endif %}
-                        </p>
-                    </div>
-
-                    <button class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-bold transition-all text-gray-300 hover:text-white">
-                        <i class="fas fa-share-square"></i> Share
-                    </button>
-                </div>
-
-                <div class="flex flex-wrap justify-center md:justify-start items-center gap-4 text-sm font-medium text-gray-400 mb-6 bg-white/5 inline-flex px-4 py-2 rounded-xl">
-                    <span class="text-[#00cc4c]"><i class="fas fa-user mr-1"></i>{{ actor.get_gender_display|default:"Female" }}</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-gray-600"></span>
-                    <span class="text-white">{% trans "Cast" %}</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-gray-600"></span>
-                    <span class="text-white">{{ actor.age }} yosh</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-gray-600"></span>
-                    <span><i class="fas fa-birthday-cake mr-1"></i>{{ actor.birth_date|date:"Y-m-d" }}</span>
+                {% comment %} Sana kiritilmasa birth_date = bugun (model default) — "0 yosh" va
+                bugungi sana yolg'on ma'lumot bo'lardi, shuning uchun yosh 0 bo'lsa yashiriladi. {% endcomment %}
+                {% if actor.age > 0 or actor.birth_place %}
+                <p class="ac-meta">
+                    {% if actor.age > 0 %}
+                    <span>{% trans "Tug'ilgan" %} {{ actor.birth_date|date:"DATE_FORMAT" }}</span>
+                    {% endif %}
                     {% if actor.birth_place %}
-                        <span class="w-1.5 h-1.5 rounded-full bg-gray-600 hidden md:block"></span>
-                        <span class="hidden md:block"><i class="fas fa-map-marker-alt mr-1"></i>{{ actor.birth_place }}</span>
+                    <span>{{ actor.birth_place }}</span>
+                    {% endif %}
+                    {% if actor.age > 0 %}
+                    <span class="ac-meta-age">{% blocktrans with n=actor.age %}{{ n }} yosh{% endblocktrans %}</span>
+                    {% endif %}
+                </p>
+                {% endif %}
+
+                <div class="ac-bio-wrap">
+                    {% if actor.description %}
+                    {% if actor.description|length > 60 %}
+                    <input type="checkbox" id="acBioMore" class="ac-bio-toggle">
+                    {% endif %}
+                    <p id="acBio" class="ac-bio">{{ actor.description|linebreaksbr }}</p>
+                    {% if actor.description|length > 60 %}
+                    <label for="acBioMore" class="ac-bio-more">
+                        <span class="ac-bio-more-open">{% trans "Batafsil" %}</span>
+                        <span class="ac-bio-more-close">{% trans "Yig'ish" %}</span>
+                    </label>
+                    {% endif %}
+                    {% else %}
+                    <p class="ac-bio ac-bio-empty">{% trans "Ushbu ijodkor haqida ma'lumot tez orada to'ldiriladi." %}</p>
                     {% endif %}
                 </div>
-
-                <div class="relative text-sm md:text-base text-gray-400 leading-relaxed max-w-4xl text-left bg-[#111] p-5 rounded-2xl border border-white/5">
-                    <p id="bioText" class="line-clamp-2 transition-all duration-300">
-                        {% if actor.description %}
-                            {{ actor.description|linebreaksbr }}
-                        {% else %}
-                            Ushbu ijodkor haqida ma'lumot tez orada to'ldiriladi. U o'zining betakror iste'dodi va jozibadorligi bilan Osiyo kinosi olamida o'z o'rniga ega.
-                        {% endif %}
-                    </p>
-                    <button onclick="toggleBio()" id="bioBtn" class="text-[#00cc4c] hover:text-white font-bold mt-2 inline-flex items-center gap-1 uppercase tracking-widest text-[11px]">
-                        {% trans "Ko'proq o'qish" %} <i class="fas fa-chevron-down text-[10px]" id="bioIcon"></i>
-                    </button>
-                </div>
-
             </div>
-        </div>
+        </section>
 
         <div class="gift-banner rounded-xl p-4 md:p-5 mb-12 flex flex-col sm:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-4">
@@ -330,19 +328,20 @@
 
 {% block extra_js %}
 <script>
-    function toggleBio() {
-        const text = document.getElementById('bioText');
-        const btn = document.getElementById('bioBtn');
-        const icon = document.getElementById('bioIcon');
-
-        if (text.classList.contains('line-clamp-2')) {
-            text.classList.remove('line-clamp-2');
-            btn.innerHTML = 'Kamroq ko\'rish <i class="fas fa-chevron-up text-[10px]" id="bioIcon"></i>';
-        } else {
-            text.classList.add('line-clamp-2');
-            btn.innerHTML = 'Ko\'proq o\'qish <i class="fas fa-chevron-down text-[10px]" id="bioIcon"></i>';
+    /* [actor-hero] "Batafsil" faqat biografiya haqiqatan qisqarganda: tor telefon
+       ustunida 3 qatordan oshadigan matn kompyuterda 6 qatorga sig'ishi mumkin.
+       JS bo'lmasa tugma doim ko'rinadi (zararsiz). */
+    (function () {
+        const bio = document.getElementById('acBio');
+        const toggle = document.getElementById('acBioMore');
+        if (!bio || !toggle) return;
+        function fit() {
+            if (toggle.checked) return;   /* ochiq matn o'lchanmaydi */
+            bio.parentNode.classList.toggle('ac-bio-fits', bio.scrollHeight <= bio.clientHeight + 1);
         }
-    }
+        fit();
+        if (window.ResizeObserver) new ResizeObserver(fit).observe(bio);
+    })();
 
     function toggleGiftModal() {
         const modal = document.getElementById('giftModal');
