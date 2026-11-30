@@ -66,8 +66,8 @@ class SecurityHeadersMiddleware:
                 # vendorlangan/build qilingan; hls.js [P5-T2], Swiper [vendor-swiper]
                 # va Bootstrap [vendor-bootstrap] ham o'zimizda — sayt shablonlari
                 # jsdelivr'ga bog'liq EMAS (core test qo'riqlaydi). jsdelivr FAQAT
-                # API hujjatlari uchun qolgan: drf-spectacular /api/docs/ va
-                # /api/redoc/ default'da swagger-ui/redoc'ni shu yerdan oladi
+                # API hujjatlari uchun qolgan: drf-spectacular /api/v1/docs/ va
+                # /api/v1/redoc/ default'da swagger-ui/redoc'ni shu yerdan oladi
                 # (sidecar o'rnatilsa olib tashlash mumkin; 'unsafe-inline' bor
                 # ekan, uni olib tashlashning xavfsizlik foydasi kichik).
                 # telegram.org — Telegram Login Widget skripti [P6-T2].

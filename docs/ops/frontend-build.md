@@ -25,7 +25,7 @@
   bayt-bayt bir xil (sha256), npm audit toza.
 - **jsDelivr** — sayt shablonlarida ENDI YO'Q (`core/tests.py`
   `test_no_template_loads_from_jsdelivr`). CSP'da faqat drf-spectacular
-  API hujjatlari (`/api/docs/`, `/api/redoc/`) uchun qolgan.
+  API hujjatlari (`/api/v1/docs/`, `/api/v1/redoc/`) uchun qolgan.
 
 ## Buyruqlar
 
