@@ -341,16 +341,22 @@ def test_classic_detail_has_no_horizontal_overflow_on_phone(live_server, page):
     assert scroll_w <= client_w, f"hujjat {scroll_w}px, ekran {client_w}px"
 
 
-def test_classic_episode_list_above_title_with_window_on_phone(live_server, page):
-    """[mobil-layout] Qismlar sarlavha USTIDA; uzun serialda joriy qism atrofi
-    ko'rinadi, "Barcha N qism" qolganini ochadi/yig'adi — JS'siz (checkbox+CSS)."""
+def test_classic_episode_list_below_player_with_window_on_phone(live_server, page):
+    """[mobil-layout → hero-trailer] Sarlavha hero'da (pleyerdan tepada), qismlar
+    pleyerning DARHOL ostida; uzun serialda joriy qism atrofi ko'rinadi, "Barcha
+    N qism" qolganini ochadi/yig'adi — JS'siz (checkbox+CSS)."""
     movie = _seed_classic_movie("Uzun Drama", "uzun", episodes=40)
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(f"{live_server.url}{movie.get_absolute_url()}?episode=25")
 
-    nav_y = page.locator("nav.mv-eps").bounding_box()["y"]
     title_y = page.locator("h1.mv-title").bounding_box()["y"]
-    assert nav_y < title_y, f"qismlar {nav_y}px, sarlavha {title_y}px"
+    player = page.locator("#cpWrap").bounding_box()
+    nav_y = page.locator("nav.mv-eps").bounding_box()["y"]
+    player_bottom = player["y"] + player["height"]
+    assert title_y < player["y"], f"sarlavha {title_y}px, pleyer {player['y']}px"
+    assert player_bottom <= nav_y < player_bottom + 60, (
+        f"qismlar {nav_y}px, pleyer tagi {player_bottom}px"
+    )
 
     visible = page.locator(".cp-eps .cp-ep:visible")
     expect(visible).to_have_count(18)
@@ -358,12 +364,86 @@ def test_classic_episode_list_above_title_with_window_on_phone(live_server, page
     expect(visible.last).to_have_text("34")
     expect(page.locator(".cp-ep.active")).to_have_text("25")
 
-    page.get_by_text("Barcha 40 qism").click()
+    # Hero tavsifida ham "Yig'ish" bo'lishi mumkin — qismlar bloki bilan cheklaymiz
+    eps = page.locator("nav.mv-eps")
+    eps.get_by_text("Barcha 40 qism").click()
     expect(visible).to_have_count(40)
-    page.get_by_text("Yig'ish").click()
+    eps.get_by_text("Yig'ish").click()
     expect(visible).to_have_count(18)
 
     scroll_w, client_w = page.evaluate(
         "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]"
     )
     assert scroll_w <= client_w, f"hujjat {scroll_w}px, ekran {client_w}px"
+
+
+def test_classic_watch_button_scrolls_to_player(live_server, page):
+    """[hero-trailer] "Tomosha qilish" hero'dan pleyerga olib tushadi va pleyer
+    yopishqoq header ostida qolib ketmaydi (scroll-margin-top)."""
+    movie = _seed_classic_movie("Hero Drama", "hero", episodes=2)
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.goto(f"{live_server.url}{movie.get_absolute_url()}")
+    expect(page.locator("#preloader")).to_be_hidden()
+
+    stage_top = "() => document.getElementById('tomosha').getBoundingClientRect().top"
+    assert page.evaluate(stage_top) > 400, "boshida pleyer hero ostida bo'lishi kerak"
+
+    page.get_by_role("link", name="Tomosha qilish").click()
+    page.wait_for_function(f"() => ({stage_top})() < 140")
+    header_h = page.evaluate(
+        "() => document.querySelector('header').getBoundingClientRect().height"
+    )
+    assert page.evaluate(stage_top) >= header_h - 1, "pleyer header ostida qoldi"
+
+
+def test_classic_cast_rail_scrolls_inside_without_page_overflow(live_server, page):
+    """[hero-cast] 8 aktyor 390px ekranda: lentaning O'ZI gorizontal skroll
+    bo'ladi, sahifa kengaymaydi; kartochka rasmi 3:4 portret."""
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from drama.models import Actor
+
+    movie = _seed_classic_movie("Aktyorli Drama", "aktyor", episodes=1)
+    for i in range(8):
+        photo = SimpleUploadedFile(f"a{i}.jpg", b"fake-image-bytes", content_type="image/jpeg")
+        movie.actors.add(Actor.objects.create(name=f"Aktyor {i}", slug=f"aktyor-{i}", image=photo))
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{live_server.url}{movie.get_absolute_url()}")
+
+    expect(page.locator(".mv-cast-card")).to_have_count(8)
+    rail_scroll, rail_client = page.locator(".mv-cast-rail").evaluate(
+        "el => [el.scrollWidth, el.clientWidth]"
+    )
+    assert rail_scroll > rail_client, "8 ta kartochka sig'maydi — lenta skroll bo'lishi kerak"
+    box = page.locator(".mv-cast-media").first.bounding_box()
+    assert abs(box["width"] / box["height"] - 0.75) < 0.02, f"3:4 emas: {box}"
+
+    scroll_w, client_w = page.evaluate(
+        "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]"
+    )
+    assert scroll_w <= client_w, f"hujjat {scroll_w}px, ekran {client_w}px"
+
+
+def test_classic_hero_trailer_failure_keeps_poster(live_server, page, settings):
+    """[hero-trailer] Treyler yuklanmasa (bu yerda CDN hosti umuman yo'q) hero
+    posterda qoladi, ovoz tugmasi chiqmaydi va hero skriptida JS xatosi yo'q."""
+    import re
+
+    from drama.models import Movie
+
+    settings.BUNNY_STREAM_CDN_HOSTNAME = "vz-e2e.invalid"
+    settings.BUNNY_STREAM_LIBRARY_ID = "12345"
+    movie = _seed_classic_movie("Treylerli Drama", "treyler", episodes=1)
+    Movie.objects.filter(pk=movie.pk).update(bunny_trailer_id="trailer-e2e")
+    errors = []
+    page.on("pageerror", lambda err: errors.append(f"{err.message}\n{err.stack or ''}"))
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.goto(f"{live_server.url}{movie.get_absolute_url()}")
+
+    hero = page.locator("#mvHero")
+    expect(page.locator("#mvHeroTrailer")).to_have_count(1)
+    expect(hero).to_have_attribute("data-trailer", "off")
+    expect(hero).not_to_have_class(re.compile(r"\bis-trailer\b"))
+    expect(page.locator(".mv-hero-art")).to_be_visible()
+    expect(page.locator("#mvHeroMute")).to_be_hidden()
+    assert not [e for e in errors if "movie-hero" in e], errors

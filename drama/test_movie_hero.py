@@ -126,3 +126,76 @@ def test_cast_query_count_does_not_grow_with_actors(client):
     base = count()
     movie.actors.add(*[_actor(f"A{i}", f"a{i}") for i in range(1, 6)])
     assert count() == base
+
+
+# ── Hero: fon treyleri + "Tomosha qilish" [hero-trailer] ─────────────
+
+
+def _hero(html):
+    """<section id="mvHero"> ... </section> bo'lagi."""
+    start = html.index('id="mvHero"')
+    return html[start : html.index("</section>", start)]
+
+
+def _tag(html, element_id):
+    """id bo'yicha ochuvchi tegning o'zi (atributlari bilan)."""
+    pos = html.index(f'id="{element_id}"')
+    start = html.rindex("<", 0, pos)
+    return html[start : html.index(">", pos) + 1]
+
+
+def test_hero_holds_title_meta_and_watch_button_above_player(client):
+    movie = _classic(title="Hero Drama")
+
+    _resp, html = _html(client, movie)
+
+    hero = _hero(html)
+    assert "<h1" in hero and "Hero Drama" in hero
+    assert html.count("<h1") == 1  # SEO: sahifada yagona h1
+    assert 'href="#tomosha"' in hero  # "Tomosha qilish" pleyerga olib tushadi
+    assert 'id="tomosha"' in html
+    # Pleyer hero OSTIDA (egasi tanlovi, 2026-11-30)
+    assert html.index('id="mvHero"') < html.index('id="tomosha"') < html.index('id="cpWrap"')
+
+
+def test_hero_background_trailer_only_with_bunny_trailer(client, bunny):
+    with_trailer = _classic(title="Treylerli", bunny_trailer_id="trailer123")
+    without = _classic(title="Treylersiz", bunny_trailer_id="")
+
+    _r1, html = _html(client, with_trailer)
+    hero = _hero(html)
+    assert 'id="mvHeroTrailer"' in hero
+    assert 'id="mvHeroMute"' in hero
+    assert 'id="cpTrailerBtn"' in hero  # to'liq treyler (ovozli, modal) tugmasi
+    assert "trailer123/playlist.m3u8" in html  # imzoli HLS #classicData'da
+    assert "js/movie-hero.js" in html
+
+    _r2, html = _html(client, without)
+    hero = _hero(html)
+    assert 'id="mvHeroTrailer"' not in hero
+    assert 'id="mvHeroMute"' not in hero
+    assert 'class="mv-hero-art"' in hero  # treylersiz — poster fon
+
+
+def test_hero_trailer_video_is_muted_inline_and_lazy(client, bunny):
+    """Brauzer avto-ijroga faqat OVOZSIZ videoda ruxsat beradi; iOS'da
+    `playsinline`siz video to'liq ekranga sakraydi; `preload="none"` —
+    trafik sahifa ochilishi bilan emas, JS hero'ni ko'rganda boshlanadi."""
+    movie = _classic(bunny_trailer_id="trailer123")
+
+    _resp, html = _html(client, movie)
+
+    tag = _tag(html, "mvHeroTrailer")
+    assert " muted" in tag
+    assert " playsinline" in tag
+    assert 'preload="none"' in tag
+    assert 'aria-hidden="true"' in _tag(html, "mvHeroMedia")  # bezak qatlami
+
+
+def test_episode_links_jump_to_player(client):
+    """Qism tanlangan sahifa hero'dan emas, to'g'ridan-to'g'ri pleyerdan ochiladi."""
+    movie = _classic(episodes=3)
+
+    _resp, html = _html(client, movie)
+
+    assert 'href="?episode=2#tomosha"' in html

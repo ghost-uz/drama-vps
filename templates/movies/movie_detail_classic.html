@@ -24,15 +24,102 @@ bo'lganda shu template; reels (vertikal) — movie_detail.html. {% endcomment %}
 {% endblock %}
 
 {% block content %}
-{% comment %} Sahna: pleyer sahifaning qahramoni (video-first). Mobilda chetdan
-chetga, fonda posterdan qurilgan kinoteatr yorug'ligi (blur+scrim). Fon
-qatlami sahnadan TASHQARIDA — pleyer bilan birga sarlavha blokini ham
-qamrashi kerak (mobilda sahna balandligi aynan pleyerga teng). {% endcomment %}
+{% comment %} 7movies uslubi [hero-trailer]: tepada to'liq kenglikdagi HERO — fonda
+Bunny treyleri ovozsiz o'ynaydi, ustida nom, meta, tavsif va "Tomosha qilish".
+Uning OSTIDA pleyer (#tomosha), keyin qismlar, aktyorlar, fikrlar. Treyler
+kelguncha (va treylersiz kinoda) fon — poster: blur "kinoteatr yorug'ligi"
+(.mv-backdrop) + posterning o'zi (.mv-hero-art). Treyler mantig'i —
+static/js/movie-hero.js (ko'rinishda yuklaydi, 720p cheklov, xatoda poster). {% endcomment %}
 <div class="mv-page">
-{% if movie.poster %}
-<div class="mv-backdrop" style="--mv-art: url('{{ movie.poster.url }}')" aria-hidden="true"></div>
-{% endif %}
-<div class="mv-stage">
+
+{# ── HERO ───────────────────────────────────────────────── #}
+<section id="mvHero" class="mv-hero" aria-labelledby="mvTitle">
+    <div id="mvHeroMedia" class="mv-hero-media" aria-hidden="true">
+        {% if movie.poster %}
+        <div class="mv-backdrop" style="--mv-art: url('{{ movie.poster.url }}')"></div>
+        <img src="{{ movie.poster.url }}" alt="" class="mv-hero-art" decoding="async" fetchpriority="high">
+        {% endif %}
+        {% if trailer_hls %}
+        <video id="mvHeroTrailer" class="mv-hero-trailer" muted playsinline loop preload="none"
+               disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+        {% endif %}
+        <div class="mv-hero-shade"></div>
+    </div>
+
+    <div class="mv-hero-inner">
+        <div class="mv-hero-copy">
+            <h1 id="mvTitle" class="mv-title">
+                {{ movie.title }}{% if active_episode and episodes|length > 1 %}
+                <span class="mv-title-ep">— {{ active_episode.episode_number }}-qism</span>{% endif %}
+            </h1>
+            {% if movie.original_title %}
+            <p class="mv-subtitle">{{ movie.original_title }}</p>
+            {% endif %}
+
+            <p class="mv-meta">
+                <span class="mv-meta-rating"><i class="fas fa-star" aria-hidden="true"></i> {{ movie.average_rating }} <span class="mv-meta-votes">({{ movie.total_votes }})</span></span>
+                <span>{{ movie.year }}</span>
+                <span>{{ movie.country }}</span>
+                {% if episodes|length > 1 %}
+                <span>{% blocktrans with n=episodes|length %}{{ n }} qism{% endblocktrans %}</span>
+                {% else %}
+                <span>{% blocktrans with d=movie.duration %}{{ d }} daqiqa{% endblocktrans %}</span>
+                {% endif %}
+                <span class="mv-badge">{{ movie.age_limit }}+</span>
+                {% if movie.is_vip %}
+                <span class="mv-badge mv-badge-vip">VIP</span>
+                {% endif %}
+            </p>
+
+            {% if movie.genres.all %}
+            <p class="mv-genres">
+                {% for genre in movie.genres.all %}<a href="{{ genre.get_absolute_url }}" class="mv-genre">{{ genre.name }}</a>{% endfor %}
+            </p>
+            {% endif %}
+
+            {% comment %} Tavsif 3 qatorga qisqaradi (to'liq matn DOM'da — SEO uchun);
+            uzun bo'lsa "Batafsil" JS'siz ochadi (qismlar ro'yxati bilan bir naqsh). {% endcomment %}
+            <div class="mv-desc-wrap">
+                {% if movie.description|length > 200 %}
+                <input type="checkbox" id="mvDescMore" class="mv-desc-toggle">
+                {% endif %}
+                <p class="mv-desc">{{ movie.description }}</p>
+                {% if movie.description|length > 200 %}
+                <label for="mvDescMore" class="mv-desc-more">
+                    <span class="mv-desc-more-open">{% trans "Batafsil" %}</span>
+                    <span class="mv-desc-more-close">{% trans "Yig'ish" %}</span>
+                </label>
+                {% endif %}
+            </div>
+
+            <div class="mv-actions">
+                <a href="#tomosha" id="mvWatchBtn" class="mv-btn-watch">
+                    <i class="fas fa-play" aria-hidden="true"></i>{% trans "Tomosha qilish" %}
+                </a>
+                {# [V2E-T3] To'liq treyler (ovozli, boshqaruvli) — modal #}
+                {% if trailer_hls %}
+                <button type="button" id="cpTrailerBtn" class="mv-btn-round"
+                        aria-label="{% trans 'Treyler' %}" title="{% trans 'Treyler' %}">
+                    <i class="fas fa-film" aria-hidden="true"></i>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% comment %} Avto-ijro faqat ovozsiz ruxsat etiladi — ovozni foydalanuvchi
+    o'zi yoqadi. Treyler haqiqatan o'ynay boshlagach JS `hidden`ni oladi. {% endcomment %}
+    {% if trailer_hls %}
+    <button type="button" id="mvHeroMute" class="mv-hero-mute"
+            aria-label="{% trans 'Ovozni yoqish' %}" title="{% trans 'Ovozni yoqish' %}"
+            data-label-unmute="{% trans 'Ovozni yoqish' %}" data-label-mute="{% trans "Ovozni o'chirish" %}" hidden>
+        <i class="fas fa-volume-xmark" aria-hidden="true"></i>
+    </button>
+    {% endif %}
+</section>
+
+{# ── PLEYER — hero ostida; "Tomosha qilish" va qism havolalari shu yerga ── #}
+<div id="tomosha" class="mv-stage">
     <div class="mv-stage-inner">
 
     {# ── PLEYER ─────────────────────────────────────────── #}
@@ -189,12 +276,13 @@ qamrashi kerak (mobilda sahna balandligi aynan pleyerga teng). {% endcomment %}
 
 <div class="mv-body">
 
-    {% comment %} ── QISMLAR — pleyer ostida, sarlavhadan OLDIN [mobil-layout] ──
+    {% comment %} ── QISMLAR — pleyerning darhol ostida [mobil-layout] ──
     Serial ko'rayotgan odamning keyingi harakati — boshqa qismni tanlash, shuning
-    uchun ro'yxat pleyerga yaqin turadi. Uzun serialda (ep_window, view hisoblaydi)
-    joriy qism atrofi ko'rinadi, qolgani "Barcha N qism" bilan ochiladi: JS'siz
-    (checkbox + CSS) va server-render — yuklanishda sakrash (CLS) yo'q.
-    h2 emas, nav: sahifaning birinchi sarlavhasi h1 bo'lib qolsin. {% endcomment %}
+    uchun ro'yxat pleyerga yaqin turadi. Havolalar `#tomosha` bilan: qism
+    tanlangan sahifa hero'dan emas, to'g'ridan-to'g'ri pleyerdan ochiladi.
+    Uzun serialda (ep_window, view hisoblaydi) joriy qism atrofi ko'rinadi,
+    qolgani "Barcha N qism" bilan ochiladi: JS'siz (checkbox + CSS) va
+    server-render — yuklanishda sakrash (CLS) yo'q. {% endcomment %}
     {% if episodes|length > 1 %}
     <nav class="mv-eps{% if ep_window %} is-long{% endif %}" aria-label="{% trans 'Qismlar' %}">
         <p class="mv-eps-head">
@@ -206,7 +294,7 @@ qamrashi kerak (mobilda sahna balandligi aynan pleyerga teng). {% endcomment %}
         {% endif %}
         <div class="cp-eps">
             {% for ep in episodes %}
-            <a href="?episode={{ ep.episode_number }}"
+            <a href="?episode={{ ep.episode_number }}#tomosha"
                class="cp-ep{% if ep == active_episode %} active{% endif %}{% if ep_window and forloop.counter >= ep_window.0 and forloop.counter <= ep_window.1 %} in-win{% endif %}"
                {% if ep == active_episode %}aria-current="true"{% endif %}>
                 {{ ep.episode_number }}
@@ -222,53 +310,6 @@ qamrashi kerak (mobilda sahna balandligi aynan pleyerga teng). {% endcomment %}
         {% endif %}
     </nav>
     {% endif %}
-
-    {# ── MA'LUMOT ───────────────────────────────────────── #}
-    <div class="mv-grid">
-        <div>
-            <h1 class="mv-title">
-                {{ movie.title }}{% if active_episode and episodes|length > 1 %}
-                <span class="mv-title-ep">— {{ active_episode.episode_number }}-qism</span>{% endif %}
-            </h1>
-            {% if movie.original_title %}
-            <p class="mv-subtitle">{{ movie.original_title }}</p>
-            {% endif %}
-
-            <div class="mv-meta">
-                <span class="mv-chip">{{ movie.year }}</span>
-                <span class="mv-chip">{{ movie.country }}</span>
-                <span class="mv-chip">{% blocktrans with d=movie.duration %}{{ d }} daqiqa{% endblocktrans %}</span>
-                <span class="mv-chip">{{ movie.age_limit }}+</span>
-                {% if movie.is_vip %}
-                <span class="mv-chip mv-chip-vip">VIP</span>
-                {% endif %}
-                <span class="mv-chip mv-chip-rating">
-                    <i class="fas fa-star" aria-hidden="true"></i>{{ movie.average_rating }} ({{ movie.total_votes }})
-                </span>
-                {# [V2E-T3] Treyler tugmasi — faqat bunny_trailer_id bor bo'lsa #}
-                {% if trailer_hls %}
-                <button type="button" id="cpTrailerBtn" class="mv-chip mv-chip-btn">
-                    <i class="fas fa-film" aria-hidden="true"></i> {% trans "Treyler" %}
-                </button>
-                {% endif %}
-            </div>
-
-            {% if movie.genres.all %}
-            <div class="mv-genres">
-                {% for genre in movie.genres.all %}
-                <a href="{{ genre.get_absolute_url }}" class="mv-genre">{{ genre.name }}</a>
-                {% endfor %}
-            </div>
-            {% endif %}
-
-            <p class="mv-desc">{{ movie.description }}</p>
-        </div>
-
-        <aside class="mv-aside">
-            <img src="{{ movie.poster.url }}" alt="{{ movie.title }}"
-                 class="mv-poster" loading="lazy" decoding="async">
-        </aside>
-    </div>
 
     {% comment %} ── AKTYORLAR — 3:4 rasmli lenta [hero-cast] ──
     Ro'yxatni view quradi (cast_members): bosh rollar oldin, takrorsiz,
@@ -404,4 +445,7 @@ qamrashi kerak (mobilda sahna balandligi aynan pleyerga teng). {% endcomment %}
 </script>
 
 <script src="{% static 'js/player-classic.js' %}" defer></script>
+
+{# Hero: fon treyleri + "Tomosha qilish" [hero-trailer] — hls.min.js'dan KEYIN #}
+<script src="{% static 'js/movie-hero.js' %}" defer></script>
 {% endblock %}

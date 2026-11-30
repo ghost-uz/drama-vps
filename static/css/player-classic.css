@@ -3,10 +3,14 @@
    ya'ni bu yerga stil qo'shish JIT qayta-qurish talab qilmaydi. */
 
 /* ═══════════════════════════════════════════════════════════
-   SAHNA — "Video-First Hero": pleyer sahifaning qahramoni.
-   Mobilda chetdan chetga (16:9 kadr 390px ekranda 32px yon
-   padding yo'qotardi), fonda posterdan qurilgan kinoteatr
-   yorug'ligi. Blur/scrim naqshi profil sahifasidan olindi.
+   HERO — fon treyleri [hero-trailer]
+   7movies naqshi: to'liq kenglik, pastki-chapda nom/meta/tugmalar,
+   fonda ovozsiz treyler. Qatlamlar (pastdan): blur yorug'lik
+   (.mv-backdrop) → poster (.mv-hero-art) → treyler (.mv-hero-trailer,
+   haqiqatan o'ynay boshlagach paydo bo'ladi) → qorong'ilashtirish
+   (.mv-hero-shade) → matn. Posterlar 2:3: telefonda hero'ni to'liq
+   qoplaydi, kompyuterda o'ngda turib chapga singib ketadi (16:9 ga
+   cho'zilsa 853px rasm xira bo'lardi).
 ═══════════════════════════════════════════════════════════ */
 .mv-page {
     position: relative;
@@ -20,40 +24,105 @@
     overflow-x: hidden;
     overflow-x: clip;
 }
-.mv-stage {
+.mv-hero {
     position: relative;
-    overflow: hidden;
+    isolation: isolate;             /* qatlamlar z-index'i hero'dan tashqariga chiqmasin */
+    display: flex;
+    align-items: flex-end;          /* matn pastda, tepasi — kadr uchun */
+    min-height: clamp(520px, 76svh, 700px);
+    overflow: hidden;               /* blur chetlari va video kesmasi shu yerda */
+    background: #050505;
 }
-/* Fon SAHIFA darajasida: mobilda sahna balandligi aynan pleyerga teng
-   bo'lgani uchun sahna ichidagi fon butunlay pleyer ostida qolardi.
-   Endi u pleyer + sarlavha blokini qamrab, pastga qarab qora rangga
-   singib ketadi (kontrast yo'qolmaydi). */
-.mv-backdrop {
+.mv-hero-media {
     position: absolute;
-    top: -10%;
-    left: -10%;
-    right: -10%;
-    height: 520px;                   /* pleyer + sarlavha/chiplar zonasi */
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+.mv-backdrop {                      /* kinoteatr yorug'ligi — posterdan blur */
+    position: absolute;
+    inset: -10%;                    /* blur chetlari ko'rinmasin; hero kesadi */
     background: var(--mv-art) center 30% / cover no-repeat;
     filter: blur(72px) saturate(170%);
     opacity: 0.5;
-    pointer-events: none;
-    z-index: 0;
 }
-.mv-backdrop::after {               /* pastga qarab qorayadi — matn kontrasti */
-    content: "";
+.mv-hero-art,
+.mv-hero-trailer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 1.2s ease;
+}
+.mv-hero-art { object-position: center 18%; }   /* portretda yuzlar yuqorida */
+/* Treyler. Bunny treylerlarida kino formati (2.39:1) ko'pincha 16:9 kadr ichiga
+   qora chiziq bilan "kuydirilgan" (har tomonda ~12.8%) — kadr kattalashtirilib,
+   chiziqlar kesiladi. Zarur kattalik hero nisbatiga bog'liq, uni movie-hero.js
+   aniq o'lchamdan hisoblab --mv-zoom'ga yozadi (1.35 — xavfsiz zaxira).
+   Telefon/planshetda 16:9 video tik hero'ni qoplasa kadrning ~30% i qolardi —
+   shuning uchun u tepada 16:9 TASMA bo'lib turadi (Netflix mobil naqshi), pastki
+   cheti blur yorug'likka singib ketadi, matn esa tasma ostida. */
+.mv-hero-trailer {
+    bottom: auto;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    opacity: 0;                     /* `playing`gacha poster ko'rinadi */
+    transform: scale(var(--mv-zoom, 1.35));
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+.mv-hero.is-trailer .mv-hero-trailer { opacity: 1; }
+.mv-hero.is-trailer .mv-hero-art { opacity: 0; }
+.mv-hero-shade {                    /* matn kontrasti + sahifa foniga singish */
     position: absolute;
     inset: 0;
     background: linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0.55) 0%,
-        rgba(0, 0, 0, 0.35) 38%,
-        rgba(0, 0, 0, 0.88) 78%,
-        #000 100%
+        to top,
+        #050505 0%,
+        rgba(5, 5, 5, 0.86) 34%,
+        rgba(5, 5, 5, 0.32) 64%,
+        rgba(5, 5, 5, 0.2) 100%
     );
 }
+.mv-hero-inner {
+    position: relative;
+    width: 100%;
+    max-width: 1152px;
+    margin: 0 auto;
+    padding: 0 16px 28px;
+}
+.mv-hero-copy { max-width: 600px; }
+
+.mv-hero-mute {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition: background 0.2s;
+}
+.mv-hero-mute:hover { background: rgba(255, 255, 255, 0.2); }
+.mv-hero-mute[hidden] { display: none; }   /* display:grid UA [hidden]ni bosib ketadi */
+
+/* ── PLEYER sahnasi — hero ostida (#tomosha) ── */
+.mv-stage {
+    position: relative;
+    overflow: hidden;
+    scroll-margin-top: 64px;        /* langarga tushganda yopishqoq header ostida qolmasin */
+}
 .mv-stage-inner {
-    position: relative;             /* fon USTIDA */
+    position: relative;
     z-index: 1;
     max-width: 1152px;
     margin: 0 auto;
@@ -69,84 +138,163 @@
     margin: 0 auto;
     padding: 22px 16px 0;
 }
-.mv-grid { display: grid; gap: 26px; }
+/* ── Hero matni: nom, meta, janrlar, tavsif, tugmalar ── */
 .mv-title {
-    font-size: 24px;
+    font-size: 28px;
     font-weight: 900;
-    line-height: 1.15;
-    letter-spacing: -0.4px;
-    color: #fff;
+    line-height: 1.08;
+    letter-spacing: -0.5px;
+    color: #f3f0ea;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);   /* yorug' kadr ustida ham o'qilsin */
+    text-wrap: balance;
 }
 .mv-title-ep { color: #00cc4c; }
 .mv-subtitle {
-    margin-top: 4px;
+    margin-top: 6px;
     font-size: 14px;
-    color: #8b8b8b;
+    color: #a9a59e;
 }
-/* Meta chiplar — bitta qatorli ritm, tabular raqamlar (reyting sakramasin) */
+/* Meta — 7movies'dagi kabi bitta yengil qator: "★ 9.0 · 2026 · Korea · 16 qism [16+]".
+   Ajratuvchi nuqta keyingi elementga tegishli; nishonlar (yosh/VIP) nuqtasiz. */
 .mv-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 7px;
+    gap: 6px 10px;
     margin-top: 14px;
-    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    color: #e2dfd8;
+    font-variant-numeric: tabular-nums;  /* reyting raqami sakramasin */
 }
-.mv-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: #141414;
-    border: 1px solid #262626;
-    color: #cfcfcf;
+.mv-meta > span:not(:first-child):not(.mv-badge)::before {
+    content: "\00B7";
+    margin-right: 10px;
+    color: rgba(243, 240, 234, 0.45);
+}
+.mv-meta-rating { color: #ffc93c; font-weight: 700; }
+.mv-meta-rating i { font-size: 12px; }
+.mv-meta-votes { color: rgba(243, 240, 234, 0.55); font-weight: 400; }
+.mv-badge {
+    padding: 1px 7px;
+    border: 1px solid rgba(243, 240, 234, 0.5);
+    border-radius: 4px;
     font-size: 12px;
     font-weight: 700;
-    white-space: nowrap;
+    line-height: 1.5;
 }
-.mv-chip-rating { color: #ffc93c; }
-.mv-chip-vip {
+.mv-badge-vip {
     background: linear-gradient(135deg, #ffd700, #f4a01a);
     border-color: transparent;
     color: #000;
     font-weight: 900;
 }
-.mv-chip-btn {
-    cursor: pointer;
-    background: rgba(0, 204, 76, 0.14);
-    border-color: rgba(0, 204, 76, 0.32);
-    color: #00cc4c;
-    min-height: 34px;
-    transition: background 0.2s, border-color 0.2s;
-}
-.mv-chip-btn:hover { background: rgba(0, 204, 76, 0.24); border-color: #00cc4c; }
 
 .mv-genres {
     display: flex;
     flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 10px;
+    gap: 4px 10px;
+    margin-top: 8px;
+    font-size: 14px;
 }
 .mv-genre {
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: rgba(0, 204, 76, 0.10);
-    color: #00cc4c;
-    font-size: 12px;
-    font-weight: 700;
+    color: #d4d0c8;
     text-decoration: none;
+    transition: color 0.2s;
+}
+.mv-genre + .mv-genre::before {
+    content: "\00B7";
+    margin-right: 10px;
+    color: rgba(243, 240, 234, 0.45);
+}
+.mv-genre:hover { color: #00cc4c; }
+
+/* Tavsif — 3 qator; to'liq matn DOM'da (SEO). "Batafsil" — JS'siz checkbox. */
+.mv-desc-wrap { position: relative; margin-top: 14px; }
+.mv-desc {
+    max-width: 60ch;                /* o'qish o'lchovi */
+    color: #cfcbc4;
+    font-size: 15px;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+}
+.mv-desc-toggle {                   /* ko'rinmas, lekin klaviatura bilan fokuslanadi */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+.mv-desc-toggle:checked ~ .mv-desc {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+}
+.mv-desc-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: #f3f0ea;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-color: rgba(243, 240, 234, 0.4);
+    text-underline-offset: 3px;
+    cursor: pointer;
+    user-select: none;
+}
+.mv-desc-more-close { display: none; }
+.mv-desc-toggle:checked ~ .mv-desc-more .mv-desc-more-open { display: none; }
+.mv-desc-toggle:checked ~ .mv-desc-more .mv-desc-more-close { display: inline; }
+.mv-desc-toggle:focus-visible ~ .mv-desc-more {
+    outline: 3px solid #00cc4c;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.mv-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+}
+.mv-btn-watch {                     /* asosiy harakat — 7movies "Play" tugmasi kabi och rang */
+    display: inline-flex;
+    flex: 1;                        /* telefonda keng — bosh barmoq uchun */
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 8px;
+    background: #f3f0ea;
+    color: #111;
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+}
+.mv-btn-watch:hover { background: #fff; }
+.mv-btn-watch:active { transform: scale(0.98); }
+.mv-btn-watch i { font-size: 13px; }
+.mv-btn-round {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
     transition: background 0.2s;
 }
-.mv-genre:hover { background: rgba(0, 204, 76, 0.2); }
-
-.mv-desc {
-    margin-top: 18px;
-    max-width: 68ch;                /* o'qish o'lchovi: ~65-75 belgi */
-    color: #c7c7c7;
-    font-size: 15px;
-    line-height: 1.7;
-}
+.mv-btn-round:hover { background: rgba(255, 255, 255, 0.2); }
 /* ── AKTYORLAR — 3:4 rasmli gorizontal lenta [hero-cast] ──
    7movies naqshi: 128x171 kartochka (telefonda 104px), 12px radius, ostida
    ism + ikkinchi qator. Lentaning O'ZI skroll bo'ladi — sahifa kengaymaydi
@@ -292,28 +440,43 @@
     .mv-eps-more, .mv-eps-more i { transition: none; }
 }
 
-.mv-aside { display: none; }
-.mv-poster {
-    width: 100%;
-    border-radius: 16px;
-    border: 1px solid #1f1f1f;
-    display: block;
-}
-
 @media (min-width: 640px) {
     .mv-stage { padding: 18px 16px; }
-    .mv-title { font-size: 30px; }
+    .mv-title { font-size: 38px; }
     .mv-body { padding-top: 26px; }
-    .mv-backdrop { height: 620px; }
+    .mv-hero-inner { padding-bottom: 40px; }
+    .mv-btn-watch { flex: none; }   /* planshetdan boshlab tugma matnicha */
 }
 @media (min-width: 1024px) {
-    .mv-stage { padding: 26px 16px; }
-    .mv-title { font-size: 34px; }
-    /* Poster ustuni tor: 2fr/1fr da u matndan balandroq bo'lib, qator
-       balandligini cho'zardi va bo'sh joy qolardi */
-    .mv-grid { grid-template-columns: minmax(0, 1fr) 290px; gap: 34px; }
-    .mv-aside { display: block; }
-    .mv-backdrop { height: 780px; }
+    .mv-stage { padding: 26px 16px; scroll-margin-top: 76px; }
+    .mv-title { font-size: 46px; }
+    .mv-hero { min-height: clamp(560px, 80vh, 860px); }
+    .mv-hero-inner { padding-bottom: 64px; }
+    .mv-hero-mute { top: 24px; right: 24px; }
+    /* Keng ekranda treyler butun hero'ni qoplaydi (7movies naqshi) */
+    .mv-hero-trailer {
+        bottom: 0;
+        height: 100%;
+        aspect-ratio: auto;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+    /* Poster o'ng chetda o'z nisbatida (2:3) turadi va chapga — matn tomonga —
+       qorong'ilikka singib ketadi; ostida blur yorug'lik butun kenglikni qoplaydi */
+    .mv-hero-art {
+        left: auto;
+        width: auto;
+        aspect-ratio: 2 / 3;
+        -webkit-mask-image: linear-gradient(to left, #000 50%, transparent);
+        mask-image: linear-gradient(to left, #000 50%, transparent);
+    }
+    /* 7movies naqshi: chapdan (matn kontrasti) va pastdan (sahifaga singish) */
+    .mv-hero-shade {
+        background:
+            linear-gradient(90deg, rgba(5, 5, 5, 0.94) 0%, rgba(5, 5, 5, 0.78) 28%,
+                rgba(5, 5, 5, 0.25) 58%, rgba(5, 5, 5, 0) 78%),
+            linear-gradient(0deg, #050505 0%, rgba(5, 5, 5, 0.55) 12%, rgba(5, 5, 5, 0) 34%);
+    }
     /* 16:9 kadr past ekranga (masalan 1280x700 noutbuk) sig'sin: balandlik
        cheklanadi, video object-fit:contain bilan qora fonda letterbox
        bo'ladi — fon ham qora, ya'ni ko'zga tashlanmaydi */
@@ -724,7 +887,8 @@
 @media (prefers-reduced-motion: reduce) {
     .cp-big-play, .cp-controls, .cp-seek-track, .cp-played::after,
     .cp-vol, .cp-btn, .cp-skip-intro, .cp-trailer-close, .cp-ep,
-    .cp-fs-title, .mv-chip-btn, .mv-genre, .mv-cast-media img {
+    .cp-fs-title, .mv-genre, .mv-cast-media img, .mv-hero-art, .mv-hero-trailer,
+    .mv-btn-watch, .mv-btn-round, .mv-hero-mute {
         transition: none;
     }
     .mv-cast-card:hover .mv-cast-media img { transform: none; }

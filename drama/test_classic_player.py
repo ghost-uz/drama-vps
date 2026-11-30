@@ -104,14 +104,17 @@ def test_episode_window(total, active_pos, expected):
     assert episode_window(episodes, active_pos) == expected
 
 
-def test_classic_episode_nav_is_above_title(client):
-    # [mobil-layout] Qismlar pleyer ostida, sarlavhadan OLDIN; qisqa serialda
-    # tugma ham, oyna ham yo'q — hammasi ko'rinadi
+def test_classic_episode_nav_directly_below_player(client):
+    # [mobil-layout → hero-trailer] Qismlar pleyerning DARHOL ostida (sarlavha
+    # endi hero'da, pleyerdan tepada — egasi tanlovi 2026-11-30); qisqa
+    # serialda tugma ham, oyna ham yo'q — hammasi ko'rinadi
     movie = MovieFactory(category=_category("classic"))
     for i in (1, 2, 3):
         EpisodeFactory(movie=movie, episode_number=i)
     html = client.get(movie.get_absolute_url()).content.decode()
-    assert html.index('<nav class="mv-eps"') < html.index('class="mv-title"')
+    title, player = html.index('class="mv-title"'), html.index('id="cpWrap"')
+    nav, comments = html.index('<nav class="mv-eps"'), html.index('id="rCommentList"')
+    assert title < player < nav < comments
     assert 'id="mvEpsAll"' not in html
     assert "in-win" not in html
 
@@ -126,7 +129,7 @@ def test_classic_long_series_marks_window_around_active(client):
     html = client.get(movie.get_absolute_url() + "?episode=25").content.decode()
     assert '<nav class="mv-eps is-long"' in html
     assert 'id="mvEpsAll"' in html
-    in_win = re.findall(r'href="\?episode=(\d+)"\s+class="cp-ep[^"]*\bin-win\b', html)
+    in_win = re.findall(r'href="\?episode=(\d+)#tomosha"\s+class="cp-ep[^"]*\bin-win\b', html)
     assert [int(n) for n in in_win] == list(range(17, 35))
 
 

@@ -352,9 +352,17 @@ wrap.addEventListener('mouseleave', () => {
     if (!video.paused && !menuOpen()) wrap.classList.add('cp-idle');
 });
 
-/* ── Klaviatura ── */
+/* ── Klaviatura ──
+   [hero-trailer] Pleyer endi hero OSTIDA: u ekranda bo'lmasa tugmalar sahifaniki
+   (Space — skroll), aks holda hero'da turgan odam Space bossa ko'rinmayotgan
+   video ovoz bilan boshlanib ketardi. To'liq ekranda wrap butun ekranni egallaydi. */
+function playerOnScreen() {
+    const r = wrap.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight;
+}
 document.addEventListener('keydown', (e) => {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    if (!playerOnScreen()) return;
     if (e.key === ' ' || e.key === 'k') { e.preventDefault(); togglePlay(); }
     else if (e.key === 'ArrowLeft')  { video.currentTime -= 5; }
     else if (e.key === 'ArrowRight') { video.currentTime += 5; }
@@ -366,11 +374,14 @@ document.addEventListener('keydown', (e) => {
     showControls();
 });
 
-/* ── Keyingi qism: tugma + tugaganda countdown overlay ── */
+/* ── Keyingi qism: tugma + tugaganda countdown overlay ──
+   [hero-trailer] `#tomosha` — yangi qism sahifasi hero'dan emas, pleyerdan
+   ochiladi (yadrodagi epUrl reels bilan umumiy, shuning uchun shu yerda). */
+const epHref = (num) => core.epUrl(num) + '#tomosha';
 if (els.cpNextBtn) {
     if (!core.nextEp) els.cpNextBtn.style.display = 'none';
     else els.cpNextBtn.addEventListener('click', () => {
-        window.location.href = core.epUrl(core.nextEp);
+        window.location.href = epHref(core.nextEp);
     });
 }
 /* [V2E-T2] Countdown endi 15s OLDIN boshlanadi (yadro setupMarkers) —
@@ -387,7 +398,7 @@ function onEnded(nextEp) {
     showControls();
     if (els.cpNextOverlay) els.cpNextOverlay.classList.remove('open');
     if (!nextEp || markers.autoNextCancelled()) return;
-    window.location.href = core.epUrl(nextEp);
+    window.location.href = epHref(nextEp);
 }
 
 /* ── Subtitr MENYU [V2E-T1 UX] — speed/sifat menyulari bilan bir naqsh ── */
