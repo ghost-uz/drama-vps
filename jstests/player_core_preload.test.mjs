@@ -52,15 +52,25 @@ function makeVideo() {
     };
 }
 
-function makeEnv({ onDuration = null } = {}) {
+function makeEnv({ onDuration = null, saveData = false } = {}) {
     const calls = [];
     const fetched = [];
     const handlers = {};
+    const docListeners = {};
+    const observers = [];
     let config = null;
+    let inst = null;
 
     class FakeHls {
         static isSupported() { return true; }
-        constructor(cfg) { config = cfg; this.audioTracks = []; }
+        constructor(cfg) {
+            config = cfg;
+            inst = this;
+            this.audioTracks = [];
+            // hls.js user config'ni standartlar bilan birlashtiradi; controller'lar
+            // shu obyektni har tick'da qayta o'qiydi (ish vaqtida o'zgartirsa bo'ladi)
+            this.config = { maxBufferLength: 30, maxMaxBufferLength: 600, ...cfg };
+        }
         loadSource(url) { calls.push(['loadSource', url]); }
         attachMedia() { calls.push(['attachMedia']); }
         startLoad(...args) { calls.push(['startLoad', ...args]); }
@@ -70,16 +80,27 @@ function makeEnv({ onDuration = null } = {}) {
     FakeHls.Events = EVENTS;
     FakeHls.ErrorTypes = { NETWORK_ERROR: 'networkError', MEDIA_ERROR: 'mediaError' };
 
-    const win = { location: { pathname: '/serial/' }, Hls: FakeHls };
+    // Ko'rinish kuzatuvchisi: test o'zi "pleyer N% ko'rindi" deb xabar beradi
+    class FakeIO {
+        constructor(cb, opts) { this.cb = cb; this.opts = opts; this.targets = []; this.off = false; observers.push(this); }
+        observe(el) { this.targets.push(el); }
+        disconnect() { this.off = true; }
+    }
+
+    const doc = {
+        hidden: false,
+        querySelector: () => null,
+        addEventListener(type, cb, opts) {
+            (docListeners[type] = docListeners[type] || []).push({ cb, once: !!(opts && opts.once) });
+        },
+        documentElement: { lang: 'uz' },
+    };
+    const win = { location: { pathname: '/serial/' }, Hls: FakeHls, IntersectionObserver: FakeIO };
     const ctx = vm.createContext({
         window: win,
-        document: {
-            querySelector: () => null,
-            addEventListener() {},
-            documentElement: { lang: 'uz' },
-        },
+        document: doc,
         localStorage: { getItem: () => null, setItem() {} },
-        navigator: {},
+        navigator: saveData ? { connection: { saveData: true } } : {},
         setInterval: () => 0,
         fetch: async (url) => {
             fetched.push(url);
@@ -103,7 +124,7 @@ function makeEnv({ onDuration = null } = {}) {
     vm.runInContext(SRC, ctx);
 
     const video = makeVideo();
-    win.DramaPlayerCore(video, {
+    const core = win.DramaPlayerCore(video, {
         useBunny: true,
         srcHls: 'master.m3u8',
         src720: '',
@@ -112,8 +133,20 @@ function makeEnv({ onDuration = null } = {}) {
     }, onDuration ? { onDuration } : {});
 
     return {
+        core,
         video,
+        doc,
+        observers,
         config: () => config,
+        // ish vaqtidagi (birlashtirilgan) config — bufer chegaralari shu yerda
+        live: () => inst.config,
+        // fon yorlig'i ko'rindi
+        becomeVisible() {
+            doc.hidden = false;
+            const all = docListeners.visibilitychange || [];
+            docListeners.visibilitychange = all.filter((l) => !l.once);
+            all.forEach((l) => l.cb({ type: 'visibilitychange' }));
+        },
         count: (name) => calls.filter((c) => c[0] === name).length,
         sources: () => calls.filter((c) => c[0] === 'loadSource').map((c) => c[1]),
         fetched,
@@ -209,4 +242,106 @@ test("token yangilanib manifest qayta parse bo'lsa davomiylik qayta so'ralmaydi"
     env.parsed();
     await settle();
     assert.equal(env.fetched.length, 1);
+});
+
+// ── Isitish [warm-up]: niyat ko'ringanda FAQAT birinchi segment ──────────────
+// Lazy-load'dan keyin birinchi play tarmoq/CDN'ga qarab 1.2–6.8 s kutardi
+// (jonli o'lchov, 2026-11-30). Pleyer ko'rinsa yoki ustiga kelinsa bufer
+// chegarasi ~1 segmentga tushirilib yuklash boshlanadi; play'da chegara qaytadi.
+
+const WARM = 3; // Bunny segmenti 4 s — 3 s chegara aynan bitta segment
+
+test('isitish: bufer chegarasi ~1 segment, startLoad bir marta', () => {
+    const env = makeEnv();
+    env.core.warmUp();
+    assert.equal(env.count('startLoad'), 1);
+    assert.equal(env.live().maxBufferLength, WARM);
+    assert.equal(env.live().maxMaxBufferLength, WARM);
+    env.core.warmUp();
+    assert.equal(env.count('startLoad'), 1);
+});
+
+test("isitilgandan keyin play: chegara qaytadi, startLoad qayta chaqirilmaydi", () => {
+    const env = makeEnv();
+    env.core.warmUp();
+    env.video.emit('play');
+    // hls.js idle tick'da chegarani har safar qayta o'qiydi — o'zi davom etadi
+    assert.equal(env.count('startLoad'), 1);
+    assert.equal(env.live().maxBufferLength, 30);
+    assert.equal(env.live().maxMaxBufferLength, 600);
+});
+
+test("play'dan keyin isitish hech narsani o'zgartirmaydi", () => {
+    const env = makeEnv();
+    env.video.emit('play');
+    env.core.warmUp();
+    assert.equal(env.count('startLoad'), 1);
+    assert.equal(env.live().maxBufferLength, 30);
+});
+
+test("Save-Data (trafik tejash rejimi) yoqilgan bo'lsa isitilmaydi", () => {
+    const env = makeEnv({ saveData: true });
+    env.core.warmUp();
+    assert.equal(env.count('startLoad'), 0);
+    env.video.emit('play'); // play baribir odatdagidek ishlaydi
+    assert.equal(env.count('startLoad'), 1);
+    assert.equal(env.live().maxBufferLength, 30);
+});
+
+test("niyat: pleyerning yarmidan ko'pi ko'rinsa bir marta isitadi", () => {
+    const env = makeEnv();
+    const wrap = makeVideo();
+    env.core.warmOnIntent(wrap);
+    const io = env.observers[0];
+    assert.ok(io && io.targets.includes(wrap));
+    io.cb([{ isIntersecting: true, intersectionRatio: 0.3 }]);
+    assert.equal(env.count('startLoad'), 0);
+    io.cb([{ isIntersecting: true, intersectionRatio: 0.6 }]);
+    assert.equal(env.count('startLoad'), 1);
+    assert.ok(io.off, "kuzatuvchi o'chiriladi");
+    wrap.emit('pointerenter');
+    assert.equal(env.count('startLoad'), 1);
+});
+
+for (const ev of ['pointerenter', 'touchstart', 'focusin']) {
+    test(`niyat: ${ev} ham isitadi`, () => {
+        const env = makeEnv();
+        const wrap = makeVideo();
+        env.core.warmOnIntent(wrap);
+        wrap.emit(ev);
+        assert.equal(env.count('startLoad'), 1);
+        assert.equal(env.live().maxBufferLength, WARM);
+    });
+}
+
+test("fon yorlig'ida isitilmaydi — sahifa ko'ringanda isitadi", () => {
+    const env = makeEnv();
+    env.doc.hidden = true;
+    const wrap = makeVideo();
+    env.core.warmOnIntent(wrap);
+    env.observers[0].cb([{ isIntersecting: true, intersectionRatio: 1 }]);
+    assert.equal(env.count('startLoad'), 0);
+    env.becomeVisible();
+    assert.equal(env.count('startLoad'), 1);
+});
+
+test("isitish paytida token yangilansa yuklash davom etadi, chegara play'gacha saqlanadi", async () => {
+    const env = makeEnv();
+    env.core.warmUp();
+    env.fatal('networkError');
+    await settle();
+    assert.deepEqual(env.sources(), ['master.m3u8', 'fresh.m3u8']);
+    assert.equal(env.count('startLoad'), 2);
+    assert.equal(env.live().maxBufferLength, WARM);
+    env.video.emit('play');
+    assert.equal(env.live().maxBufferLength, 30);
+});
+
+test("manifestdan oldin isitilsa davomiylik alohida so'ralmaydi", async () => {
+    const env = makeEnv({ onDuration: () => {} });
+    env.core.warmUp();
+    env.parsed();
+    await settle();
+    // hls.js playlist'ni o'zi oladi -> loadedmetadata davomiylikni beradi
+    assert.deepEqual(env.fetched, []);
 });

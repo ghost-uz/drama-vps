@@ -9,6 +9,8 @@ Qamrov: browse, ro'yxatdan o'tish, kirish, free qism (gating), VIP gate, VIP xar
 gate'ni ochadi. CSRF/JS haqiqiy brauzerda ishlaydi — bu API testlaridan farqi.
 """
 
+import pathlib
+
 import pytest
 from django.contrib.auth.models import User
 from playwright.sync_api import expect
@@ -519,23 +521,33 @@ def test_classic_hero_trailer_autoplays_only_on_computer(live_server, browser, s
     assert requested == {"kompyuter": True, "telefon": False, "planshet-landshaft": False}
 
 
-# Sintetik HLS (codec'siz — CI'dagi Playwright Chromium'da H.264 yo'q): faqat
-# QAYSI so'rov QACHON ketishi sinaladi, segment mazmuni ahamiyatsiz.
+# Haqiqiy mini HLS (e2e/fixtures/hls): 160x90 VP9 + Opus, fMP4, 4 ta 4 s segment,
+# jami ~20 KB. Ochiq kodeklar — CI'dagi Playwright Chromium'da ham (H.264/AAC yo'q)
+# chindan o'ynaydi, shuning uchun isitishdagi "faqat 1 segment" chegarasi va
+# play'dan keyingi o'ynash haqiqiy hls.js bilan tekshiriladi. Qayta yaratish:
+#   ffmpeg -f lavfi -i color=c=0x334455:size=160x90:rate=10 -f lavfi -i anullsrc=r=48000:cl=mono
+#     -t 16 -c:v libvpx-vp9 -b:v 20k -g 40 -keyint_min 40 -deadline realtime -cpu-used 8
+#     -pix_fmt yuv420p -c:a libopus -b:a 12k -f hls -hls_time 4 -hls_playlist_type vod
+#     -hls_segment_type fmp4 -hls_fmp4_init_filename init.mp4 -hls_segment_filename seg%d.m4s
+#     video.m3u8
+_HLS_FIXTURES = pathlib.Path(__file__).parent / "fixtures" / "hls"
 _HLS_MASTER = (
-    "#EXTM3U\n#EXT-X-VERSION:3\n"
-    "#EXT-X-STREAM-INF:BANDWIDTH=1200000,RESOLUTION=1280x720\n720p/video.m3u8\n"
-    "#EXT-X-STREAM-INF:BANDWIDTH=2500000,RESOLUTION=1920x1080\n1080p/video.m3u8\n"
+    "#EXTM3U\n#EXT-X-VERSION:7\n"
+    '#EXT-X-STREAM-INF:BANDWIDTH=1200000,RESOLUTION=1280x720,CODECS="vp09.00.10.08,opus"\n'
+    "720p/video.m3u8\n"
+    '#EXT-X-STREAM-INF:BANDWIDTH=2500000,RESOLUTION=1920x1080,CODECS="vp09.00.10.08,opus"\n'
+    "1080p/video.m3u8\n"
 )
-_HLS_LEVEL = (
-    "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:0\n"
-    "#EXT-X-PLAYLIST-TYPE:VOD\n"
-    + "".join(f"#EXTINF:4.0,\nvideo{i}.ts\n" for i in range(30))
-    + "#EXT-X-ENDLIST\n"
-)
+_HLS_TYPES = {
+    "m3u8": "application/vnd.apple.mpegurl",
+    "mp4": "video/mp4",
+    "m4s": "video/iso.segment",
+}
 
 
 def _route_synthetic_hls(page):
-    """Sintetik Bunny hostiga ketgan so'rovlarni sintetik HLS bilan javoblaydi.
+    """Sintetik Bunny hostiga ketgan so'rovlarni mini HLS fixture bilan javoblaydi
+    (ikkala sifat bir xil media fayllarga ishora qiladi).
 
     Test CSP'sidagi Bunny hosti middleware'da bir marta hisoblanadi — so'rov
     route'gacha yetishi uchun kontekst `bypass_csp=True` bilan ochiladi.
@@ -545,15 +557,26 @@ def _route_synthetic_hls(page):
     def serve(route):
         url = route.request.url
         seen.append(url)
-        if url.endswith("/playlist.m3u8"):
-            route.fulfill(content_type="application/vnd.apple.mpegurl", body=_HLS_MASTER)
-        elif url.endswith("/video.m3u8"):
-            route.fulfill(content_type="application/vnd.apple.mpegurl", body=_HLS_LEVEL)
-        else:
-            route.fulfill(content_type="video/mp2t", body=b"")
+        name = url.split("?")[0].rsplit("/", 1)[-1]
+        cors = {"Access-Control-Allow-Origin": "*"}
+        if name == "playlist.m3u8":
+            route.fulfill(content_type=_HLS_TYPES["m3u8"], body=_HLS_MASTER, headers=cors)
+        elif (_HLS_FIXTURES / name).is_file():
+            route.fulfill(
+                content_type=_HLS_TYPES[name.rsplit(".", 1)[-1]],
+                body=(_HLS_FIXTURES / name).read_bytes(),
+                headers=cors,
+            )
+        else:  # poster (thumbnail.jpg) va boshqalar
+            route.fulfill(status=404, body=b"", headers=cors)
 
     page.route("https://vz-e2e.invalid/**", serve)
     return seen
+
+
+def _segments(seen, since=0):
+    """Media segmentlari (fMP4) — tartib bilan, fayl nomi bo'yicha."""
+    return [u.rsplit("/", 1)[-1] for u in seen[since:] if u.endswith(".m4s")]
 
 
 def _wait_until(page, cond, timeout_ms=10_000):
@@ -567,8 +590,8 @@ def _wait_until(page, cond, timeout_ms=10_000):
 
 @pytest.mark.parametrize("saved_quality", [None, "1080"])
 def test_classic_player_loads_video_only_after_play(live_server, browser, settings, saved_quality):
-    """[lazy-load] Pleyer sahifa ochilganda faqat master-playlist'ni oladi;
-    sifat-playlist va segmentlar BIRINCHI play'dan keyin so'raladi.
+    """[lazy-load] Pleyer ko'rinmaguncha (bu yerda — hero ostida, scroll qilinmagan)
+    faqat master-playlist olinadi; segmentlar play'dan (yoki isitishdan) keyin.
 
     Oldin hls.js (autoStartLoad) play bosilmasa ham qismni buferlardi: jonli saytda
     ~84 s 1080p = 20–40 MB har ko'rishda (2026-11-30 o'lchov). Saqlangan sifat
@@ -590,13 +613,13 @@ def test_classic_player_loads_video_only_after_play(live_server, browser, settin
         page.wait_for_timeout(1500)
         # Play'gacha: posterdan (thumbnail.jpg) tashqari faqat davomiylik uchun eng
         # past sifat playlist'i (preload="metadata") — birorta ham segment emas
-        early = [u for u in seen if u.endswith(("/video.m3u8", ".ts"))]
+        early = [u for u in seen if u.endswith(("/video.m3u8", ".m4s", "/init.mp4"))]
         assert [u.rsplit("/", 2)[-2:] for u in early] == [["720p", "video.m3u8"]], early
-        expect(page.locator("#cpTime")).to_have_text("0:00 / 2:00")  # 30 x 4 s
+        expect(page.locator("#cpTime")).to_have_text("0:00 / 0:16")  # 4 x 4 s
 
         clicked_at = len(seen)
         page.locator("#cpBigPlay").click()
-        assert _wait_until(page, lambda: any(u.endswith(".ts") for u in seen)), seen
+        assert _wait_until(page, lambda: _segments(seen, clicked_at)), seen
         levels = [u for u in seen[clicked_at:] if u.endswith("/video.m3u8")]
         if saved_quality:
             assert "/1080p/video.m3u8" in levels[0], levels
@@ -604,10 +627,44 @@ def test_classic_player_loads_video_only_after_play(live_server, browser, settin
         context.close()
 
 
-def test_reels_player_loads_video_only_after_tap(live_server, browser, settings):
-    """[lazy-load] Reels pleyer (yadro klassik bilan umumiy) ham segmentlarni faqat
-    "Bosib ko'rish"dan keyin so'raydi. Davomiylik playlist'i ham so'ralmaydi —
-    reels'da vaqt yozuvi yo'q (onDuration faqat klassikda)."""
+def test_classic_player_warms_first_segment_when_visible(live_server, browser, settings):
+    """[warm-up] Pleyerning yarmidan ko'pi ko'ringanda (bu yerda — scroll bilan) play
+    bosilmasdan FAQAT birinchi segment yuklanadi va kadr tayyor turadi; play'dan keyin
+    yuklash davom etib video o'ynaydi. Ko'rinmaguncha hech narsa yuklanmaydi.
+
+    Lazy-load'dan keyin birinchi play tarmoq/CDN'ga qarab 1.2–6.8 s kutardi (jonli
+    o'lchov, 2026-11-30); egasi "isitish"ni tanladi."""
+    settings.BUNNY_STREAM_CDN_HOSTNAME = "vz-e2e.invalid"
+    settings.BUNNY_STREAM_LIBRARY_ID = "12345"
+    movie = _seed_classic_movie("Isitish Drama", "isitish", episodes=1)
+    context = browser.new_context(bypass_csp=True, viewport={"width": 1280, "height": 800})
+    page = context.new_page()
+    seen = _route_synthetic_hls(page)
+    try:
+        page.goto(f"{live_server.url}{movie.get_absolute_url()}")
+        assert _wait_until(page, lambda: any(u.endswith("/playlist.m3u8") for u in seen))
+        page.wait_for_timeout(1500)
+        assert _segments(seen) == [], f"pleyer ko'rinmasdan yuklandi: {seen}"
+
+        page.locator("#cpWrap").scroll_into_view_if_needed()
+        assert _wait_until(page, lambda: _segments(seen)), seen
+        page.wait_for_timeout(1500)  # chegara: ikkinchi segment kelmasligi kerak
+        assert _segments(seen) == ["seg0.m4s"], seen
+        assert page.evaluate("() => document.getElementById('cpVideo').readyState") >= 2
+
+        page.locator("#cpBigPlay").click()
+        assert _wait_until(page, lambda: len(_segments(seen)) >= 2), seen
+        page.wait_for_function(
+            "() => document.getElementById('cpVideo').currentTime > 0.5", timeout=15_000
+        )
+    finally:
+        context.close()
+
+
+def test_reels_player_warms_first_segment_before_tap(live_server, browser, settings):
+    """[warm-up] Reels pleyer butun ekranni egallaydi — ochilishi bilan ko'rinadi,
+    shuning uchun darhol FAQAT birinchi segment isitiladi; "Bosib ko'rish"dan keyin
+    yuklash davom etadi va video o'ynaydi (yadro klassik bilan umumiy)."""
     settings.BUNNY_STREAM_CDN_HOSTNAME = "vz-e2e.invalid"
     settings.BUNNY_STREAM_LIBRARY_ID = "12345"
     movie = _seed_movie_with_episodes(episodes=1)  # kategoriyasiz -> reels sahifa
@@ -619,13 +676,15 @@ def test_reels_player_loads_video_only_after_tap(live_server, browser, settings)
     try:
         page.goto(f"{live_server.url}{movie.get_absolute_url()}")
         expect(page.locator("#mainVideo")).to_have_count(1)  # haqiqatan reels pleyer
-        assert _wait_until(page, lambda: any(u.endswith("/playlist.m3u8") for u in seen))
+        assert _wait_until(page, lambda: _segments(seen)), seen
         page.wait_for_timeout(1500)
-        early = [u for u in seen if u.endswith(("/video.m3u8", ".ts"))]
-        assert early == [], f"teginishdan oldin yuklandi: {early}"
+        assert _segments(seen) == ["seg0.m4s"], f"teginishdan oldin: {seen}"
 
         page.locator("#tapToPlay").tap()
-        assert _wait_until(page, lambda: any(u.endswith(".ts") for u in seen)), seen
+        assert _wait_until(page, lambda: len(_segments(seen)) >= 2), seen
+        page.wait_for_function(
+            "() => document.getElementById('mainVideo').currentTime > 0.5", timeout=15_000
+        )
     finally:
         context.close()
 

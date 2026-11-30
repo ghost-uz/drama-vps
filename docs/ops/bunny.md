@@ -258,8 +258,21 @@ Endi (`static/js/player-core.js`, `autoStartLoad: false`):
   preload="metadata">` ma'nosi; segment 0 ta;
 - birinchi `play` hodisasida `hls.startLoad()` (manifest hali kelmagan bo'lsa ham
   xavfsiz — hls.js uni `forceStartLoad` bilan eslab qoladi);
-- narxi: play'dan birinchi kadrgacha ~0.4 s o'rniga ~0.7–1.3 s (o'sha o'lchov).
+- narxi: play'dan birinchi kadrgacha ~0.4 s o'rniga ~0.7–1.3 s, CDN keshi sovuq
+  bo'lsa 6.8 s gacha (deploy'dan keyingi jonli o'lchov).
+
+**Isitish (warm-up, 2026-11-30, egasi tanlovi):** niyat ko'ringanda — pleyerning
+yarmidan ko'pi ekranda, sichqoncha ustida, barmoq tekkanda yoki klaviatura
+fokusida — FAQAT birinchi segment yuklanadi: `hls.config.maxBufferLength` va
+`maxMaxBufferLength` 3 s ga tushiriladi (hls.js ularni har tick'da qayta o'qiydi),
+play'da asl qiymat qaytadi. Save-Data yoqilgan bo'lsa va fon yorlig'ida isitilmaydi.
+Jonli A/B (median, 3 o'lchov): play→kadr Millerning qizi 2.00 → 0.44 s, Yuz kunlik
+yolg'on 0.66 → 0.55 s (telefonda 0.84 → 0.45 s); narxi 1 video (+ ko'p ovozlida
+1 audio) segment — 0.25–1.94 MB. Kompyuterda ochilganda pleyerning ~12% ko'rinadi
+(scroll'gacha isitilmaydi), telefonda ~61% — ochilishi bilan isitiladi.
 
 `autoStartLoad`ni qayta yoqmang. Regressiya testlari: `jstests/player_core_preload.test.mjs`
 (CI'da pytest orqali) va e2e `test_classic_player_loads_video_only_after_play`,
-`test_reels_player_loads_video_only_after_tap`.
+`test_classic_player_warms_first_segment_when_visible`,
+`test_reels_player_warms_first_segment_before_tap` (haqiqiy mini HLS fixture
+`e2e/fixtures/hls`, VP9+Opus — CI Chromium'da ham o'ynaydi).

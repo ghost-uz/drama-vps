@@ -48,6 +48,9 @@ const core = window.DramaPlayerCore(video, _d, {
         else showControls();
     },
 });
+/* [warm-up] Reels butun ekranni egallaydi — ochilishi bilan ko'rinadi, demak
+   birinchi segment darhol isitiladi va "Bosib ko'rish" tez boshlanadi */
+core.warmOnIntent(app);
 
 /* [V2E-T2] Intro-skip + 15s countdown — mantiq yadroda, elementlar shu yerda */
 const markers = core.setupMarkers({

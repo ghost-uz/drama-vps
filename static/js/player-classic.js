@@ -26,6 +26,8 @@ const els = {};
 
 /* ── YADRO ── */
 const core = window.DramaPlayerCore(video, d, { onEnded: onEnded, onDuration: showDuration });
+/* [warm-up] Pleyer ko'ringanda / ustiga kelinganda birinchi segment — tez start */
+core.warmOnIntent(wrap);
 
 /* Davomiylik play'dan oldin — yadro sifat-playlist'idan oladi [lazy-load];
    loadedmetadata kelgach haqiqiy qiymat baribir ustidan yoziladi */

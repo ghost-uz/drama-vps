@@ -56,9 +56,67 @@ window.DramaPlayerCore = function (video, d, opts) {
        kelmagan bo'lsa ham startLoad xavfsiz — hls.js uni eslab qoladi
        (forceStartLoad) va manifest parse bo'lishi bilan boshlaydi. */
     function startLoading() {
+        if (warmCap && hlsInst) {
+            /* Isitilgan: chegarani qaytaramiz — hls.js idle tick'da uni har safar
+               qayta o'qiydi va o'zi davom etadi (startLoad qayta chaqirilmaydi) */
+            hlsInst.config.maxBufferLength = warmCap.len;
+            hlsInst.config.maxMaxBufferLength = warmCap.max;
+            warmCap = null;
+            return;
+        }
         if (loadStarted || !hlsInst) return;
         loadStarted = true;
         hlsInst.startLoad();
+    }
+
+    /* ISITISH [warm-up] (egasi tanlovi, 2026-11-30). Lazy-load'dan keyin birinchi
+       play tarmoq/CDN'ga qarab 1.2–6.8 s kutardi (jonli o'lchov): birinchi segment
+       endi play bosilgandagina so'ralardi. Niyat ko'ringanda (warmOnIntent) FAQAT
+       birinchi segment yuklanadi: bufer chegarasi WARM_SEC ga tushiriladi (video
+       va audio controller'lar ham shu config'ni o'qiydi), play'da asl qiymat
+       qaytadi. Narxi ~1 segment (~1 MB) — faqat pleyergacha yetib kelganlarga.
+       Trafikni tejash rejimi (Save-Data) yoqilgan bo'lsa isitilmaydi. */
+    const WARM_SEC = 3;   /* Bunny segmenti 4 s — 3 s chegara aynan bitta segment */
+    let warmCap = null;   /* isitish paytida asl {len, max}; null — cheklov yo'q */
+
+    function warmUp() {
+        if (loadStarted || !hlsInst) return;
+        const conn = navigator.connection;
+        if (conn && conn.saveData) return;
+        const c = hlsInst.config;
+        warmCap = { len: c.maxBufferLength, max: c.maxMaxBufferLength };
+        c.maxBufferLength = WARM_SEC;
+        c.maxMaxBufferLength = WARM_SEC;
+        loadStarted = true;
+        hlsInst.startLoad();
+    }
+
+    /* Niyat belgilari (bir marta): pleyerning yarmidan ko'pi ekranda ko'rinsa,
+       ustiga sichqoncha kelsa, barmoq tegsa yoki klaviatura fokusi tushsa.
+       Fon yorlig'ida (ko'rinmas sahifa) sahifa ko'ringuncha kutiladi. */
+    function warmOnIntent(el) {
+        if (!el || !hlsInst) return;
+        const events = ['pointerenter', 'touchstart', 'focusin'];
+        let done = false;
+        let io = null;
+        function fire() {
+            if (done) return;
+            if (document.hidden) {
+                document.addEventListener('visibilitychange', fire, { once: true });
+                return;
+            }
+            done = true;
+            if (io) io.disconnect();
+            events.forEach((ev) => el.removeEventListener(ev, fire));
+            warmUp();
+        }
+        events.forEach((ev) => el.addEventListener(ev, fire, { passive: true }));
+        if (window.IntersectionObserver) {
+            io = new window.IntersectionObserver((entries) => {
+                if (entries.some((e) => e.intersectionRatio >= 0.5)) fire();
+            }, { threshold: 0.5 });
+            io.observe(el);
+        }
     }
 
     /* preload="metadata" ni hls.js bilan ham bajaramiz [lazy-load]: segmentlarsiz
@@ -570,6 +628,8 @@ window.DramaPlayerCore = function (video, d, opts) {
         restoreVolume: restoreVolume,
         epUrl: function (num) { return BASE_URL + '?episode=' + num; },
         hls: function () { return hlsInst; },
+        warmUp: warmUp,
+        warmOnIntent: warmOnIntent,
         saveProgress: saveProgress,
         fallbackToMp4: fallbackToMp4,
     };
