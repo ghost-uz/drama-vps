@@ -22,6 +22,7 @@ window.DramaPlayerCore = function (video, d, opts) {
     const BASE_URL = window.location.pathname;
 
     let hlsInst = null;
+    let loadStarted = false;
     let refreshTried = false;
     let lastSavedPos = -1;
 
@@ -46,6 +47,41 @@ window.DramaPlayerCore = function (video, d, opts) {
         notifyAudio();
     }
 
+    /* YUKLASH FAQAT PLAY'DAN KEYIN [lazy-load]. hls.js standart (autoStartLoad)
+       sahifa ochilishi bilan buferlay boshlaydi va pauzada ham to'xtamaydi:
+       chegara maxBufferSize (60 MB) / BANDWIDTH — jonli saytda play bosilmasa
+       ham ~84 s 1080p (20–40 MB) HAR ko'rishda ketardi (2026-11-30 o'lchov).
+       Endi play'gacha faqat master-playlist (bir necha yuz bayt): sifat ro'yxati
+       va saqlangan sifat MANIFEST_PARSED'da baribir tayyor bo'ladi. Manifest hali
+       kelmagan bo'lsa ham startLoad xavfsiz — hls.js uni eslab qoladi
+       (forceStartLoad) va manifest parse bo'lishi bilan boshlaydi. */
+    function startLoading() {
+        if (loadStarted || !hlsInst) return;
+        loadStarted = true;
+        hlsInst.startLoad();
+    }
+
+    /* preload="metadata" ni hls.js bilan ham bajaramiz [lazy-load]: segmentlarsiz
+       loadedmetadata play'gacha kelmaydi va pleyer "0:00 / 0:00" ko'rsatardi.
+       Davomiylik eng past sifat playlist'idagi #EXTINF yig'indisi (~33 KB, br
+       bilan siqiladi) — play'da hls.js aynan shu playlist'ni birinchi so'raydi,
+       Bunny uni 30 s keshlaydi. Faqat opts.onDuration bergan pleyer uchun. */
+    let durationTried = false;
+    function prefetchDuration(levels) {
+        const lvl = levels && levels[0];
+        const url = lvl && (lvl.uri || (lvl.url && lvl.url[0]));
+        if (durationTried || loadStarted || !opts.onDuration || !url) return;
+        durationTried = true;
+        fetch(url)
+            .then((resp) => (resp.ok ? resp.text() : ''))
+            .then((text) => {
+                let total = 0;
+                for (const m of text.matchAll(/#EXTINF:([\d.]+)/g)) total += parseFloat(m[1]);
+                if (total > 0 && !(video.duration > 0)) opts.onDuration(total);
+            })
+            .catch(() => {});
+    }
+
     function initHls() {
         if (!video || !d.srcHls) return;
         if (typeof Hls === 'undefined') {
@@ -53,9 +89,13 @@ window.DramaPlayerCore = function (video, d, opts) {
             return;
         }
         if (Hls.isSupported()) {
-            hlsInst = new Hls({ enableWorker: true, lowLatencyMode: false });
+            hlsInst = new Hls({ enableWorker: true, lowLatencyMode: false, autoStartLoad: false });
             hlsInst.loadSource(d.srcHls);
             hlsInst.attachMedia(video);
+            video.addEventListener('play', startLoading);
+            hlsInst.on(Hls.Events.MANIFEST_PARSED, function (_, data) {
+                prefetchDuration(data.levels);
+            });
             hlsInst.on(Hls.Events.ERROR, function (_, data) {
                 if (!data.fatal) return;
                 if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
@@ -64,7 +104,9 @@ window.DramaPlayerCore = function (video, d, opts) {
                         if (fresh && hlsInst) {
                             const pos = video.currentTime;
                             hlsInst.loadSource(fresh);
-                            hlsInst.startLoad();
+                            /* loadSource yuklashni to'xtatadi: ijro boshlangan
+                               bo'lsa davom etamiz, aks holda play'ni kutamiz */
+                            if (loadStarted) hlsInst.startLoad();
                             video.addEventListener('loadedmetadata', () => {
                                 video.currentTime = pos;
                             }, { once: true });

@@ -25,7 +25,13 @@ const els = {};
 });
 
 /* ── YADRO ── */
-const core = window.DramaPlayerCore(video, d, { onEnded: onEnded });
+const core = window.DramaPlayerCore(video, d, { onEnded: onEnded, onDuration: showDuration });
+
+/* Davomiylik play'dan oldin — yadro sifat-playlist'idan oladi [lazy-load];
+   loadedmetadata kelgach haqiqiy qiymat baribir ustidan yoziladi */
+function showDuration(total) {
+    if (!(video.duration > 0)) els.cpTime.textContent = fmt(0) + ' / ' + fmt(total);
+}
 
 /* ── Vaqt formati ── */
 function fmt(s) {

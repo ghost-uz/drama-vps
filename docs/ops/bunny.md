@@ -241,3 +241,25 @@ Bunny yuklangan fayl uchun emas, ENCODING natijasi uchun haq oladi. Misol
 Sozlamalar FAQAT keyingi yuklashlarga ta'sir qiladi — mavjud videoni
 kichraytirmaydi (asl faylni o'chirish: CLI `bunny stream videos cleanup --original`).
 Replikatsiya mintaqasini qo'shishdan oldin o'ylang — uni keyin olib tashlab bo'lmaydi.
+
+## Trafik: pleyer play'gacha video yuklamaydi (2026-11-30)
+
+Bunny'da asosiy xarajat saqlash emas, TRAFIK (delivery GB). hls.js standart
+`autoStartLoad: true` bilan sahifa ochilishi bilan qismni buferlay boshlaydi va
+pauzada ham to'xtamaydi: chegara `maxBufferSize` (60 MB) / sifat BANDWIDTH'i.
+Jonli o'lchov (play BOSILMAGAN, 20 s): Yuz kunlik yolg'on — 21 segment, 39.4 MB;
+Millerning qizi — 22 segment, 19.7 MB. Sahifani ochib, ko'rmasdan ketgan har
+tashrif uchun shuncha trafik to'lanardi (mobil foydalanuvchining paketidan ham).
+
+Endi (`static/js/player-core.js`, `autoStartLoad: false`):
+
+- play'gacha faqat master-playlist (bir necha yuz bayt) va klassik pleyerda
+  davomiylik uchun eng past sifat playlist'i (~3.6 KB, br) — `<video
+  preload="metadata">` ma'nosi; segment 0 ta;
+- birinchi `play` hodisasida `hls.startLoad()` (manifest hali kelmagan bo'lsa ham
+  xavfsiz — hls.js uni `forceStartLoad` bilan eslab qoladi);
+- narxi: play'dan birinchi kadrgacha ~0.4 s o'rniga ~0.7–1.3 s (o'sha o'lchov).
+
+`autoStartLoad`ni qayta yoqmang. Regressiya testlari: `jstests/player_core_preload.test.mjs`
+(CI'da pytest orqali) va e2e `test_classic_player_loads_video_only_after_play`,
+`test_reels_player_loads_video_only_after_tap`.
