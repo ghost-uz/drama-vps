@@ -10,3 +10,8 @@
 # O'sha commitdagi saqlab olingan brauzer-sahifa (Untitled-1.html) ichidagi
 # Cloudflare Insights beacon tokeni — DIZAYN BO'YICHA ommaviy (har HTML'da bor).
 225c47dfdd2ebdd5f9ecb226fc7712d1013eb17c:templates/Untitled-1.html:generic-api-key:655
+
+# b020f4e (2026-11-30, aktyor hero testi): sqlite test-DB'dagi soxta foydalanuvchining
+# test paroli — haqiqiy sir EMAS. Keyingi commitda parol olib tashlandi (force_login
+# uni talab qilmaydi), HEAD'da yo'q.
+b020f4eed3b91da3211d3a8004eb51097fcbfc3e:drama/test_actor_hero.py:generic-api-key:75

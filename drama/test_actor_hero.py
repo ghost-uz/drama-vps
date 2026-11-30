@@ -72,7 +72,7 @@ def test_gift_controls_untouched(client):
     assert "Muxlislar qo'llab-quvvatlashi:" in anon
     assert 'class="w-full sm:w-auto gift-btn-outline"' in anon
 
-    user = User.objects.create_user("muxlis", password="x-Parol-12345")
+    user = User.objects.create_user("muxlis")  # force_login parol talab qilmaydi
     client.force_login(user)
     logged = _html(client, actor)
     assert 'onclick="toggleGiftModal()" class="w-full sm:w-auto gift-btn-premium"' in logged
