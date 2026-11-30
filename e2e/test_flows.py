@@ -447,3 +447,46 @@ def test_classic_hero_trailer_failure_keeps_poster(live_server, page, settings):
     expect(page.locator(".mv-hero-art")).to_be_visible()
     expect(page.locator("#mvHeroMute")).to_be_hidden()
     assert not [e for e in errors if "movie-hero" in e], errors
+
+
+def test_classic_hero_trailer_autoplays_only_on_computer(live_server, browser, settings):
+    """[hero-desktop-only] Fon treyleri faqat KOMPYUTERDA (keng ekran + sichqoncha)
+    yuklanadi; telefon va sensorli planshetda hero poster bilan qoladi va treyler
+    playlist'i umuman so'ralmaydi (mobil trafik). Egasi qarori, 2026-11-30."""
+    from drama.models import Movie
+
+    settings.BUNNY_STREAM_CDN_HOSTNAME = "vz-e2e.invalid"
+    settings.BUNNY_STREAM_LIBRARY_ID = "12345"
+    movie = _seed_classic_movie("Qurilma Drama", "qurilma", episodes=1)
+    Movie.objects.filter(pk=movie.pk).update(bunny_trailer_id="trailer-e2e")
+    url = f"{live_server.url}{movie.get_absolute_url()}"
+
+    devices = {
+        "kompyuter": {"viewport": {"width": 1280, "height": 800}},
+        "telefon": {
+            "viewport": {"width": 390, "height": 844},
+            "is_mobile": True,
+            "has_touch": True,
+        },
+        "planshet-landshaft": {
+            "viewport": {"width": 1180, "height": 820},
+            "is_mobile": True,
+            "has_touch": True,
+        },
+    }
+    requested = {}
+    for name, options in devices.items():
+        context = browser.new_context(**options)
+        page = context.new_page()
+        seen = []
+        # CSP bloklagan so'rov ham avval "request" bo'lib chiqadi — urinish shu bilan ko'rinadi
+        page.on(
+            "request", lambda r, seen=seen: seen.append(r.url) if "trailer-e2e" in r.url else None
+        )
+        page.goto(url)
+        expect(page.locator("#mvHero")).to_have_attribute("data-trailer", "off")
+        expect(page.locator(".mv-hero-art")).to_be_visible()
+        requested[name] = bool(seen)
+        context.close()
+
+    assert requested == {"kompyuter": True, "telefon": False, "planshet-landshaft": False}

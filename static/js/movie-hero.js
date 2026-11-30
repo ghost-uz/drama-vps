@@ -13,6 +13,7 @@
  *    - Asosiy video boshlansa yoki to'liq treyler (modal) ochilsa — fon treyleri
  *      butunlay to'xtaydi: ikki ovoz ham, ortiqcha trafik ham bo'lmasin.
  *    - Yuklanmasa (tarmoq xatosi, token, blok) — poster joyida qoladi.
+ *    - FAQAT kompyuterda (keng ekran + sichqoncha); telefon/planshetda poster.
  *    - prefers-reduced-motion va "Trafikni tejash" (Save-Data) da avto-ijro YO'Q.
  *    Holat `#mvHero[data-trailer]` da: idle | loading | playing | off (e2e o'qiydi).
  */
@@ -61,7 +62,16 @@
     }
 
     const saveData = !!(navigator.connection && navigator.connection.saveData);
-    if (reduceMotion || saveData) {
+    /* [hero-desktop-only] Fon treyleri FAQAT KOMPYUTERDA — egasi qarori
+       (2026-11-30): telefon va planshetda hero poster bilan qoladi (mobil
+       trafik va batareya; to'liq treyler baribir 🎞 tugmasi bilan ochiladi).
+       "Kompyuter" = keng ekran (CSS'dagi 1024px chegarasi) + sichqoncha
+       (hover + aniq ko'rsatkich): sensorli planshet landshaftda ham poster oladi.
+       Qaror sahifa ochilganda bir marta qabul qilinadi. */
+    const isComputer = window.matchMedia(
+        '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
+    ).matches;
+    if (reduceMotion || saveData || !isComputer) {
         setState('off');
         return;
     }

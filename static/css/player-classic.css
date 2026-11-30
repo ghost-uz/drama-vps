@@ -60,9 +60,10 @@
    qora chiziq bilan "kuydirilgan" (har tomonda ~12.8%) — kadr kattalashtirilib,
    chiziqlar kesiladi. Zarur kattalik hero nisbatiga bog'liq, uni movie-hero.js
    aniq o'lchamdan hisoblab --mv-zoom'ga yozadi (1.35 — xavfsiz zaxira).
-   Telefon/planshetda 16:9 video tik hero'ni qoplasa kadrning ~30% i qolardi —
-   shuning uchun u tepada 16:9 TASMA bo'lib turadi (Netflix mobil naqshi), pastki
-   cheti blur yorug'likka singib ketadi, matn esa tasma ostida. */
+   Telefon/planshetda treyler avto-o'ynamaydi (movie-hero.js — egasi qarori,
+   poster qoladi). Quyidagi 16:9 TASMA kompyuterda ochilib, keyin 1024px dan
+   tor qilingan oyna uchun: tik hero'ni qoplagan 16:9 videodan kadrning ~30% i
+   qolardi, shuning uchun u tepada tasma bo'lib, pastki cheti singib ketadi. */
 .mv-hero-trailer {
     bottom: auto;
     height: auto;
