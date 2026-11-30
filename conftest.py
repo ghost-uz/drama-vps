@@ -36,6 +36,23 @@ def _clear_cache():
 
 
 @pytest.fixture(autouse=True)
+def _reset_language():
+    """Har test faol tilsiz (LANGUAGE_CODE = uz) boshlanadi va tugaydi [actor-hero].
+
+    LocaleMiddleware so'rovda tilni thread'da faollashtiradi va QAYTARMAYDI:
+    `client.get("/en/...")` dan keyin KEYINGI testdagi reverse() /
+    get_absolute_url() ham `/en/...` manzil berardi — test o'zbekcha sahifa
+    o'rniga inglizchasini tekshirib, tartibga bog'liq yiqilardi (2026-11-30).
+    Prod'ga ta'siri yo'q: u yerda har so'rov tilni yo'ldan qayta o'rnatadi.
+    """
+    from django.utils import translation
+
+    translation.deactivate()
+    yield
+    translation.deactivate()
+
+
+@pytest.fixture(autouse=True)
 def _freeze_ratelimit_window(monkeypatch):
     """django-ratelimit oynasini test davomida muzlatadi.
 
