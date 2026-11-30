@@ -246,6 +246,26 @@ def test_index_uses_built_assets(client):
     assert 'x-data="searchBar"' in html  # Alpine komponenti ulangan
 
 
+@pytest.mark.django_db
+def test_swiper_is_vendored_not_cdn(client):
+    """[vendor-swiper] Swiper o'z serverimizdan: jsDelivr uzilganda base.html
+    <head>dagi render-blocking CSS sahifani oq qoldirardi (2026-11-30 lokal
+    e2e'da ushlangan). Versiya 12.2.0: jsDelivr bergan 11.2.10 GHSA-hmx5-qpq5-p643
+    (prototype pollution, <12.1.2) ostida edi — 11.x uchun tuzatish yo'q."""
+    from django.contrib.staticfiles import finders
+
+    js = finders.find("js/vendor/swiper-bundle.min.js")
+    css = finders.find("css/vendor/swiper-bundle.min.css")
+    assert js and css
+    with open(js, encoding="utf-8") as fh:
+        assert "Swiper 12.2.0" in fh.read(400)  # MIT banner saqlangan, versiya qotirilgan
+
+    html = client.get("/").content.decode()
+    assert "js/vendor/swiper-bundle.min.js" in html
+    assert "css/vendor/swiper-bundle.min.css" in html
+    assert "cdn.jsdelivr.net/npm/swiper" not in html
+
+
 # --- P5-T6: PWA (manifest, service worker, offline) + a11y ---
 
 

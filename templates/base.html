@@ -58,7 +58,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    {# [vendor-swiper] Swiper 12.2.0 o'zimizda: jsDelivr uzilsa render-blocking CSS sahifani oq qoldirardi #}
+    <link rel="stylesheet" href="{% static 'css/vendor/swiper-bundle.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
 
     <style>
@@ -356,7 +357,7 @@
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="{% static 'js/vendor/swiper-bundle.min.js' %}"></script>
  <script>
 (function () {
   'use strict';

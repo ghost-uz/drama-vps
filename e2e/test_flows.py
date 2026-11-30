@@ -37,6 +37,23 @@ def test_browse_home_to_movie_detail(live_server, page):
     assert "Topiladigan Drama" in page.title()
 
 
+def test_home_hero_slider_works_without_jsdelivr(live_server, page):
+    """[vendor-swiper] jsDelivr ochilmasa ham bosh sahifa slayderi ishlaydi —
+    Swiper o'z serverimizdan keladi (CDN uzilishi sahifani oq qoldirmasin)."""
+    import re
+
+    from drama.factories import MovieFactory
+    from drama.models import TopSlider
+
+    for i in range(4):  # Swiper faqat 2+ slaydda ishga tushadi
+        TopSlider.objects.create(movie=MovieFactory(title=f"Slayd Kino {i}"), sort_order=i)
+    page.route("https://cdn.jsdelivr.net/**", lambda route: route.abort())
+    page.goto(f"{live_server.url}/")
+
+    page.wait_for_function("() => typeof Swiper === 'function'")
+    expect(page.locator(".hero-swiper")).to_have_class(re.compile(r"\bswiper-initialized\b"))
+
+
 def test_register_creates_user_and_redirects_to_login(live_server, page):
     """Ro'yxatdan o'tish formasi -> user DB'da yaratiladi -> login sahifasiga yo'naltiriladi."""
     page.goto(f"{live_server.url}/users/register/")

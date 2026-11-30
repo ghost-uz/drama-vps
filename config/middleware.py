@@ -63,7 +63,9 @@ class SecurityHeadersMiddleware:
                 # Skriptlar: o'zimiz + CDN'lar + Yandex Metrika.
                 # 'unsafe-inline' — inline handler'lar refaktor bo'lguncha (docstring).
                 # unpkg/tailwindcss OLIB TASHLANDI [P5-T1] — htmx/Alpine/Tailwind endi
-                # vendorlangan/build qilingan; jsdelivr: swiper+hls.js uchun.
+                # vendorlangan/build qilingan; hls.js [P5-T2] va Swiper [vendor-swiper]
+                # ham o'zimizda. jsdelivr endi FAQAT base-users.html (Bootstrap 5.3)
+                # uchun qolgan — u ham vendorlansa CSP'dan olib tashlanadi.
                 # telegram.org — Telegram Login Widget skripti [P6-T2].
                 # static.cloudflareinsights.com — Cloudflare Web Analytics beacon:
                 # skriptni Cloudflare zona darajasida O'ZI in'ektsiya qiladi (HTML'da
