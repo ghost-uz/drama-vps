@@ -137,6 +137,60 @@
 /* JS o'lchadi: matn qisqarmagan bo'lsa (sig'gan) "Batafsil" kerak emas */
 .ac-bio-fits .ac-bio-more { display: none; }
 
+/* ── Filmografiya [actor-films]: standart karta (movies_card.html) to'ri +
+   haqiqiy kategoriyalar bo'yicha saralash tugmalari ── */
+.ac-films-sec { margin-bottom: 48px; }
+.ac-films-title {
+    margin-bottom: 16px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #f3f0ea;
+}
+.ac-filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    overflow-x: auto;               /* ko'p tur bo'lsa tor ekranda suriladi, sahifa toshmaydi */
+    scrollbar-width: none;
+}
+.ac-filters[hidden] { display: none; }
+.ac-filter {
+    flex: none;
+    min-height: 36px;               /* barmoq uchun yetarli bosish maydoni */
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #222;
+    color: #a9a59e;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+.ac-filter:hover { background: #333; color: #f3f0ea; }
+.ac-filter[aria-pressed="true"] {
+    border-color: rgba(0, 204, 76, 0.35);
+    background: rgba(0, 204, 76, 0.12);
+    color: #00cc4c;
+}
+.ac-filter:focus-visible { outline: 3px solid #00cc4c; outline-offset: 2px; }
+.ac-films {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
+}
+.ac-film[hidden] { display: none; }
+.ac-films-empty {
+    grid-column: 1 / -1;
+    color: #8f8b84;
+    font-size: 14px;
+    font-style: italic;
+}
+
+@media (min-width: 768px) {
+    .ac-films { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 16px; }
+}
+
 @media (min-width: 640px) {
     .ac-hero { gap: 28px; margin-bottom: 40px; }
     .ac-photo { width: 168px; }
@@ -152,4 +206,5 @@
     .ac-photo { width: 200px; }     /* namunada 198x265 */
     .ac-name { font-size: 46px; }
     .ac-bio { -webkit-line-clamp: 6; line-clamp: 6; }
+    .ac-films { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }

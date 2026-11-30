@@ -369,6 +369,31 @@ def cast_members(movie):
     return members
 
 
+class FilmTab(NamedTuple):
+    category: Category
+    count: int
+
+
+def film_tabs(movies):
+    """Aktyor filmografiyasini saralash tugmalari [actor-films].
+
+    Saytdagi haqiqiy kategoriyalar (Serial / Kino / Reels) — eski statik
+    "Drama / Movie / Variety show" o'rniga. Ko'p filmli tur oldinda. Bitta tur
+    bo'lsa tugmalar ma'nosiz ("Barchasi" bilan bir xil) — bo'sh ro'yxat.
+    Kategoriya select_related bilan kelgan: qo'shimcha so'rov yo'q.
+    """
+    counts = {}
+    for movie in movies:
+        if movie.category_id:
+            category, n = counts.get(movie.category_id, (movie.category, 0))
+            counts[movie.category_id] = (category, n + 1)
+    tabs = sorted(
+        (FilmTab(category, n) for category, n in counts.values()),
+        key=lambda tab: (-tab.count, tab.category.name),
+    )
+    return tabs if len(tabs) > 1 else []
+
+
 class MovieDetailView(GenreYearMixin, DetailView):
     model = Movie
     queryset = Movie.objects.published()
@@ -913,16 +938,21 @@ class ActorView(GenreYearMixin, DetailView):
         actor = self.object
 
         # [P9-T2] list(): shablon to'liq iteratsiya qiladi — alohida COUNT
-        # so'rovi o'rniga len() (2 so'rov -> 1).
+        # so'rovi o'rniga len() (2 so'rov -> 1). [actor-films] Standart karta
+        # (movies_card.html) qismlar sonini annotatsiyadan, saralash esa
+        # kategoriyadan oladi — ikkalasi ham N+1'siz.
         all_movies = list(
             Movie.objects.published()
             .filter(Q(main_actors=actor) | Q(actors=actor))
             .distinct()
+            .with_card_data()
+            .select_related("category")
             .order_by("-year", "-created_at")
         )
 
         context["all_movies"] = all_movies
         context["all_movies_count"] = len(all_movies)
+        context["film_tabs"] = film_tabs(all_movies)
         return context
 
 

@@ -6,29 +6,6 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/actor-detail.css' %}">
 <style>
-    /* iQIYI stolidagi Tab tugmalar */
-    .iq-tab {
-        padding: 6px 16px;
-        border-radius: 6px;
-        font-size: 13px;
-        font-weight: 500;
-        transition: all 0.2s;
-    }
-    .iq-tab.active {
-        background-color: rgba(0, 204, 76, 0.1);
-        color: #00cc4c;
-        border: 1px solid rgba(0, 204, 76, 0.3);
-    }
-    .iq-tab:not(.active) {
-        background-color: #222;
-        color: #999;
-        border: 1px solid transparent;
-    }
-    .iq-tab:not(.active):hover {
-        background-color: #333;
-        color: #fff;
-    }
-
     /* Sovg'a banneri uchun maxsus rang */
     .gift-banner {
         background: linear-gradient(to right, rgba(255, 215, 0, 0.05), transparent);
@@ -199,51 +176,31 @@
             {% endif %}
         </div>
 
-        <div class="mb-12">
-    <h2 class="text-xl font-bold text-white mb-5">{% trans "Filmography" %}</h2>
+        {% comment %} [actor-films] Saytning standart kartasi (katalog bilan bir xil: VIP, reyting
+        faqat bo'lsa, "N qism / Film / Tez kunda") + haqiqiy kategoriyalar bo'yicha saralash.
+        Tugmalar faqat kamida 2 tur bo'lsa; JS bo'lmasa yashirin qoladi (hammasi ko'rinadi). {% endcomment %}
+        <section class="ac-films-sec" aria-labelledby="acFilmsTitle">
+            <h2 id="acFilmsTitle" class="ac-films-title">{% trans "Filmografiya" %}</h2>
 
-    <div class="flex gap-2 overflow-x-auto no-scrollbar mb-8">
-        <button class="iq-tab active">All ({{ all_movies_count|default:"0" }})</button>
-        <button class="iq-tab">Drama</button>
-        <button class="iq-tab">Movie</button>
-        <button class="iq-tab">Variety show</button>
-    </div>
-
-    <div class="relative border-t border-[#333] pt-6 md:pt-8 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-10">
-
-        {% for movie in all_movies %}
-        <div class="relative group">
-
-            <div class="absolute -top-[35px] md:-top-[43px] left-2 flex flex-col items-start gap-2">
-                <span class="text-[11px] text-gray-500 font-medium">{{ movie.year }}</span>
-                <div class="w-px h-[6px] bg-[#333] ml-2"></div>
+            {% if film_tabs %}
+            <div id="acFilters" class="ac-filters" role="group" aria-label="{% trans "Turi bo'yicha saralash" %}" hidden>
+                <button type="button" class="ac-filter" data-cat="" aria-pressed="true">{% blocktrans with n=all_movies_count %}Barchasi ({{ n }}){% endblocktrans %}</button>
+                {% for tab in film_tabs %}
+                <button type="button" class="ac-filter" data-cat="{{ tab.category.slug }}" aria-pressed="false">{{ tab.category.name }} ({{ tab.count }})</button>
+                {% endfor %}
             </div>
+            {% endif %}
 
-            <a href="{{ movie.get_absolute_url }}" class="block aspect-[2/3] rounded-md overflow-hidden relative shadow-lg">
-                <img src="{{ movie.poster.url }}" alt="{{ movie.title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-
-                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-90 group-hover:opacity-100 transition-opacity"></div>
-
-                {% if movie.is_vip %}
-                    <div class="absolute top-1 right-1 bg-[#ffd700] text-black text-[9px] font-bold px-1.5 py-[2px] rounded-sm">VIP</div>
-                {% else %}
-                    <div class="absolute top-1 right-1 bg-black/60 text-[#00cc4c] border border-[#00cc4c]/40 text-[9px] font-bold px-1.5 py-[2px] rounded-sm flex items-center gap-1 backdrop-blur-sm">
-                        <i class="fas fa-mobile-alt text-[8px]"></i> App
-                    </div>
-                {% endif %}
-            </a>
-
-            <div class="mt-2">
-                <h3 class="text-[13px] font-medium text-gray-200 line-clamp-1 group-hover:text-[#00cc4c] transition-colors">{{ movie.title }}</h3>
-                <p class="text-[11px] text-gray-500 mt-0.5"><i class="fas fa-star text-[#00cc4c] text-[9px]"></i> {{ movie.mdl_rank }}</p>
+            <div id="acFilms" class="ac-films">
+                {% for movie in all_movies %}
+                <div class="ac-film" data-cat="{{ movie.category.slug|default:'' }}">
+                    {% include "movies/movies_card.html" %}
+                </div>
+                {% empty %}
+                <p class="ac-films-empty">{% trans "Ushbu aktyor ishtirokidagi doramalar tez orada yuklanadi." %}</p>
+                {% endfor %}
             </div>
-        </div>
-        {% empty %}
-        <p class="text-gray-600 text-sm italic col-span-full">{% trans "Ushbu aktyor ishtirokidagi doramalar tez orada yuklanadi." %}</p>
-        {% endfor %}
-
-    </div>
-</div>
+        </section>
 
     </div>
 </main>
@@ -341,6 +298,24 @@
         }
         fit();
         if (window.ResizeObserver) new ResizeObserver(fit).observe(bio);
+    })();
+
+    /* [actor-films] Turi bo'yicha saralash: tanlangan tugma aria-pressed, boshqa
+       turdagi kartalar hidden. JS bo'lmasa tugmalar yashirin, hamma film ko'rinadi. */
+    (function () {
+        const bar = document.getElementById('acFilters');
+        const films = document.querySelectorAll('#acFilms .ac-film');
+        if (!bar || !films.length) return;
+        bar.hidden = false;
+        bar.addEventListener('click', function (e) {
+            const btn = e.target.closest('.ac-filter');
+            if (!btn) return;
+            const cat = btn.dataset.cat;
+            bar.querySelectorAll('.ac-filter').forEach(function (b) {
+                b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            films.forEach(function (f) { f.hidden = !!cat && f.dataset.cat !== cat; });
+        });
     })();
 
     function toggleGiftModal() {

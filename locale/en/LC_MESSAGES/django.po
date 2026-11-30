@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: drama.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 18:11+0000\n"
+"POT-Creation-Date: 2026-11-30 20:46+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -457,58 +457,66 @@ msgstr "Sort"
 msgid "Filmografiya va Biografiya"
 msgstr "Filmography and Biography"
 
-#: templates/movies/inson.html:149
+#: templates/movies/inson.html:126
 msgid "Tug'ilgan"
 msgstr "Born"
 
-#: templates/movies/inson.html:155
+#: templates/movies/inson.html:132
 msgid "%(n)s yosh"
 msgstr "Age %(n)s"
 
-#: templates/movies/inson.html:168
+#: templates/movies/inson.html:145
 #: templates/movies/movie_detail_classic.html:92
 msgid "Batafsil"
 msgstr "More"
 
-#: templates/movies/inson.html:169
+#: templates/movies/inson.html:146
 #: templates/movies/movie_detail_classic.html:93
 #: templates/movies/movie_detail_classic.html:315
 msgid "Yig'ish"
 msgstr "Show less"
 
-#: templates/movies/inson.html:173
+#: templates/movies/inson.html:150
 msgid "Ushbu ijodkor haqida ma'lumot tez orada to'ldiriladi."
 msgstr "Information about this person will be added soon."
 
-#: templates/movies/inson.html:185
+#: templates/movies/inson.html:162
 msgid "Muxlislar qo'llab-quvvatlashi:"
 msgstr "Fan support:"
 
-#: templates/movies/inson.html:188
+#: templates/movies/inson.html:165
 msgid "Coin to'plandi"
 msgstr "Coins collected"
 
-#: templates/movies/inson.html:195 templates/movies/inson.html:261
+#: templates/movies/inson.html:172 templates/movies/inson.html:219
 msgid "Sovg'a yuborish"
 msgstr "Send a gift"
 
-#: templates/movies/inson.html:199
+#: templates/movies/inson.html:176
 msgid "Kirish (Sovg'a yuborish)"
 msgstr "Sign in (send a gift)"
 
-#: templates/movies/inson.html:205
-msgid "Filmography"
+#: templates/movies/inson.html:186
+msgid "Filmografiya"
 msgstr "Filmography"
 
-#: templates/movies/inson.html:244
+#: templates/movies/inson.html:189
+msgid "Turi bo'yicha saralash"
+msgstr "Filter by type"
+
+#: templates/movies/inson.html:190
+msgid "Barchasi (%(n)s)"
+msgstr "All (%(n)s)"
+
+#: templates/movies/inson.html:203
 msgid "Ushbu aktyor ishtirokidagi doramalar tez orada yuklanadi."
 msgstr "Dramas featuring this actor will be added soon."
 
-#: templates/movies/inson.html:275
+#: templates/movies/inson.html:233
 msgid "Balans"
 msgstr "Balance"
 
-#: templates/movies/inson.html:322
+#: templates/movies/inson.html:280
 #: templates/movies/movie_detail_classic.html:375
 #: templates/movies/movie_reviews.html:45
 #: templates/movies/partials/_report_form.html:22
@@ -1750,47 +1758,47 @@ msgstr "Report submitted — moderators will review it."
 msgid "Siz bu izohga allaqachon shikoyat yuborgansiz."
 msgstr "You have already reported this comment."
 
-#: drama/views.py:671
+#: drama/views.py:696
 msgid "'%(title)s' ro'yxatingizga saqlandi!"
 msgstr "'%(title)s' was saved to your list!"
 
-#: drama/views.py:618
+#: drama/views.py:643
 msgid "Noto'g'ri status tanlandi."
 msgstr "Invalid status selected."
 
-#: drama/views.py:979
+#: drama/views.py:1009
 msgid "Gul 🌹"
 msgstr "Rose 🌹"
 
-#: drama/views.py:979
+#: drama/views.py:1009
 msgid "Qahva ☕"
 msgstr "Coffee ☕"
 
-#: drama/views.py:979
+#: drama/views.py:1009
 msgid "Toj 👑"
 msgstr "Crown 👑"
 
-#: drama/views.py:987
+#: drama/views.py:1017
 msgid "Aktyor topilmadi."
 msgstr "Actor not found."
 
-#: drama/views.py:647
+#: drama/views.py:672
 msgid "Baho 1 va 10 oralig'ida bo'lishi kerak. Kino bahosiz saqlandi."
 msgstr "The rating must be between 1 and 10. The movie was saved without a rating."
 
-#: drama/views.py:651
+#: drama/views.py:676
 msgid "Noto'g'ri baho kiritildi. Kino bahosiz saqlandi."
 msgstr "Invalid rating entered. The movie was saved without a rating."
 
-#: drama/views.py:947
+#: drama/views.py:977
 msgid "Noto'g'ri sovg'a tanlandi."
 msgstr "Invalid gift selected."
 
-#: drama/views.py:982
+#: drama/views.py:1012
 msgid "%(actor)s ga %(gift)s yubordingiz! U bundan juda xursand bo'ladi 🎉"
 msgstr "You sent %(gift)s to %(actor)s! They will be very happy 🎉"
 
-#: drama/views.py:962
+#: drama/views.py:992
 msgid "Sovg'a yuborish uchun Coin yetarli emas. Iltimos hisobingizni to'ldiring."
 msgstr "Not enough Coins to send a gift. Please top up your balance."
 

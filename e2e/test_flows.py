@@ -727,3 +727,38 @@ def test_actor_hero_photo_left_rectangular_on_desktop_and_phone(live_server, pag
             "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]"
         )
         assert scroll_w <= client_w, f"{width}: hujjat {scroll_w}px > ekran {client_w}px"
+
+
+def test_actor_filmography_tabs_filter_cards(live_server, page):
+    """[actor-films] Kategoriya tugmasi filmlarni saralaydi, "Barchasi" hammasini
+    qaytaradi; tanlangan tugma aria-pressed bilan belgilanadi. Eski tablar
+    ("Drama / Movie / Variety show") hech narsa qilmasdi."""
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from drama.factories import MovieFactory
+    from drama.models import Actor, Category
+
+    actor = Actor.objects.create(
+        name="Filmograf",
+        slug="filmograf-e2e",
+        image=SimpleUploadedFile("a.jpg", b"fake-image-bytes", content_type="image/jpeg"),
+    )
+    serial = Category.objects.create(name="Serial", slug="serial-e2e")
+    kino = Category.objects.create(name="Kino", slug="kino-e2e")
+    for title, cat in (("S1", serial), ("S2", serial), ("K1", kino)):
+        MovieFactory(title=title, category=cat).main_actors.add(actor)
+
+    page.goto(f"{live_server.url}{actor.get_absolute_url()}")
+    visible = page.locator("#acFilms .ac-film:visible")
+    expect(visible).to_have_count(3)
+
+    kino_btn = page.get_by_role("button", name="Kino (1)")
+    kino_btn.click()
+    expect(visible).to_have_count(1)
+    expect(kino_btn).to_have_attribute("aria-pressed", "true")
+
+    page.get_by_role("button", name="Serial (2)").click()
+    expect(visible).to_have_count(2)
+    page.get_by_role("button", name="Barchasi (3)").click()
+    expect(visible).to_have_count(3)
+    expect(kino_btn).to_have_attribute("aria-pressed", "false")
