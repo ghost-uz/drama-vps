@@ -147,7 +147,21 @@ window.DramaPlayerCore = function (video, d, opts) {
             return;
         }
         if (Hls.isSupported()) {
-            hlsInst = new Hls({ enableWorker: true, lowLatencyMode: false, autoStartLoad: false });
+            hlsInst = new Hls({
+                enableWorker: true,
+                lowLatencyMode: false,
+                autoStartLoad: false,
+                /* IJRO BUFERI [buffer-policy]. hls.js standarti: oldinga
+                   max(30 s, 60 MB / bitreyt) — 600 s gacha (jonli: 1080p ~84 s,
+                   720p ~190 s), o'ynalgani esa cheksiz xotirada qoladi. Tashlab
+                   ketilgan qismning ortiqcha buferi = to'langan trafik, telefonda
+                   esa xotira. Oldinga 30–60 s tarmoqdagi uzilishlarni yutishga
+                   yetadi (dash.js uzun kontent standarti ham 60 s); orqada 30 s
+                   — ±10 s surish qayta yuklamasdan ishlaydi (Shaka 30 s). */
+                maxBufferLength: 30,
+                maxMaxBufferLength: 60,
+                backBufferLength: 30,
+            });
             hlsInst.loadSource(d.srcHls);
             hlsInst.attachMedia(video);
             video.addEventListener('play', startLoading);

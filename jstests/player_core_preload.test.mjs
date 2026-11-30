@@ -268,7 +268,7 @@ test("isitilgandan keyin play: chegara qaytadi, startLoad qayta chaqirilmaydi", 
     // hls.js idle tick'da chegarani har safar qayta o'qiydi — o'zi davom etadi
     assert.equal(env.count('startLoad'), 1);
     assert.equal(env.live().maxBufferLength, 30);
-    assert.equal(env.live().maxMaxBufferLength, 600);
+    assert.equal(env.live().maxMaxBufferLength, 60); // ijro buferi siyosati (pastda)
 });
 
 test("play'dan keyin isitish hech narsani o'zgartirmaydi", () => {
@@ -344,4 +344,17 @@ test("manifestdan oldin isitilsa davomiylik alohida so'ralmaydi", async () => {
     await settle();
     // hls.js playlist'ni o'zi oladi -> loadedmetadata davomiylikni beradi
     assert.deepEqual(env.fetched, []);
+});
+
+// ── Ijro buferi siyosati [buffer-policy] ─────────────────────────────────────
+// hls.js standarti: oldinga max(30 s, 60 MB / bitreyt) — 600 s gacha (jonli:
+// 1080p'da ~84 s, 720p'da ~190 s), o'ynalgani esa CHEKSIZ xotirada qoladi.
+// Siyosat: oldinga 30–60 s (dash.js uzun kontent standarti 60 s), orqada 30 s
+// (Shaka 30 s, dash.js 20 s) — ±10 s orqaga/oldinga surish yuklamasdan ishlaydi.
+
+test("ijro buferi: oldinga 30–60 s, orqada 30 s", () => {
+    const cfg = makeEnv().config();
+    assert.equal(cfg.maxBufferLength, 30);
+    assert.equal(cfg.maxMaxBufferLength, 60);
+    assert.equal(cfg.backBufferLength, 30);
 });

@@ -276,3 +276,28 @@ yolg'on 0.66 → 0.55 s (telefonda 0.84 → 0.45 s); narxi 1 video (+ ko'p ovozl
 `test_classic_player_warms_first_segment_when_visible`,
 `test_reels_player_warms_first_segment_before_tap` (haqiqiy mini HLS fixture
 `e2e/fixtures/hls`, VP9+Opus — CI Chromium'da ham o'ynaydi).
+
+## Ijro buferi siyosati (2026-12-01)
+
+`static/js/player-core.js`: oldinga **30–60 s** (`maxBufferLength: 30`,
+`maxMaxBufferLength: 60`), orqada **30 s** (`backBufferLength: 30`).
+
+hls.js standarti oldinga `max(30 s, 60 MB / bitreyt)` — 600 s gacha, ya'ni past
+sifatda ko'proq soniya (jonli: 1080p ~85 s, 720p ~140 s), o'ynalgan qism esa
+cheksiz xotirada qoladi (`backBufferLength: Infinity`). Boshqa pleyerlar
+standartlari: dash.js uzun kontentda oldinga 60 s / orqada 20 s; Shaka Player
+oldinga 10 s / orqada 30 s.
+
+Jonli A/B (50 s tomosha + 25 s pauza, to'xtash ikkalasida 0):
+
+| | oldinga | orqada | 50 s da yuklandi |
+|---|---|---|---|
+| eski, 1080p | ~85 s | cheksiz | 62.9 MB |
+| yangi, 1080p | ~60 s | ~30 s | 53.5 MB |
+| eski, 720p | ~140 s | cheksiz | 47.5 MB |
+| yangi, 720p | ~60 s | ~30 s | 28.9 MB (−39%) |
+
+Uzilishga chidamlilik (Playwright `set_offline`): 50 s uzilishda eski ham
+to'xtamadi; yangi 60 s gacha to'xtovsiz o'ynaydi, 70 s uzilishda bitta qisqa
+to'xtash va internet qaytgach 10 s ichida o'zi tiklanadi (sahifa yangilanmaydi).
+Pauzada bufer chegaraga yetgach yuklash to'xtaydi.
