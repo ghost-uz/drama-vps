@@ -3,7 +3,7 @@
 # To'liq qulflangan ro'yxat: requirements/lock.txt (pip freeze).
 
 # --- Django yadrosi ---
-Django==6.0.8  # 6.0.x eski patchlar: CVE-2026-25673/25674 + 4 PYSEC [P10-T4 pip-audit]; 6.0.7: PYSEC-2026-3717 [pip-audit]
+Django==6.0.11  # 6.0.x eski patchlar: CVE-2026-25673/25674 + 4 PYSEC [P10-T4 pip-audit]; 6.0.7: PYSEC-2026-3717 [pip-audit]
 python-decouple==3.8
 psycopg2-binary==2.9.11
 tzdata==2026.2
